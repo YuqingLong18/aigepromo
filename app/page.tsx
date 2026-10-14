@@ -52,7 +52,7 @@ export default function Home() {
   const [activeAutonomy, setActiveAutonomy] = useState(autonomyCandidates[0].id);
   const [autonomyScores, setAutonomyScores] = useState<Record<string, number>>({});
   const [autonomyComment, setAutonomyComment] = useState("");
-  const [choice, setChoice] = useState("");
+  const [voiceChoices, setVoiceChoices] = useState<string[]>([]);
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,6 +72,12 @@ export default function Home() {
   const autonomyRanking = useMemo(() => autonomyCandidates.filter((item) => autonomyScores[item.id]).slice().sort((a, b) => (autonomyScores[b.id] - autonomyScores[a.id]) || autonomyCandidates.indexOf(a) - autonomyCandidates.indexOf(b)), [autonomyScores]);
   const selectedPromo = promoCandidates.find((item) => item.id === activePromo) ?? promoCandidates[0];
   const promoRanking = useMemo(() => promoCandidates.filter((item) => promoScores[item.id]).slice().sort((a, b) => (promoScores[b.id] - promoScores[a.id]) || promoCandidates.indexOf(a) - promoCandidates.indexOf(b)), [promoScores]);
+  const hasFemaleVoice = voiceChoices.some((id) => id.startsWith("zf_"));
+  const hasMaleVoice = voiceChoices.some((id) => id.startsWith("zm_"));
+
+  function toggleVoice(id: string) {
+    setVoiceChoices((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
 
   async function enter(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMessage("");
@@ -111,9 +117,9 @@ export default function Home() {
 
   async function submitChoice(e: FormEvent) {
     e.preventDefault();
-    if (!choice) { setMessage("请先选择一种配音风格。"); return; }
+    if (!hasFemaleVoice || !hasMaleVoice) { setMessage("请至少选择 1 位女声和 1 位男声。"); return; }
     setBusy(true); setMessage("");
-    const res = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, choice, comment }) });
+    const res = await fetch("/api/vote", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, choices: voiceChoices, comment }) });
     setBusy(false); setMessage(res.ok ? "已收到并记录，谢谢你的选择。" : "提交失败，请稍后再试。");
   }
 
@@ -158,7 +164,7 @@ export default function Home() {
           <div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交认知自治评分"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div>
         </form>
       </div>}
-      {activeTab === "配音挑选" && <div className="audition voice-audition"><div className="intro"><p className="eyebrow">CHINESE VOICE AUDITION / 12 位候选人</p><h2>试听并选择你最喜欢的声音</h2><p>试听页包含 5 位女声和 7 位男声。点击每段录音播放，完成试听后在下方选择一位候选人。</p></div><div className="voice-audition-embed"><iframe src="/content/chinese_voice_auditions/chinese_voice_auditions.html" title="中文配音候选人试听" allow="autoplay" /></div><form onSubmit={submitChoice}><p className="choice-heading">选择你最喜欢的声音</p><div className="voice-candidate-grid">{voices.map((voice) => <label key={voice.id} className={`voice-pick-card ${choice === voice.id ? "selected" : ""}`}><input type="radio" name="voice" value={voice.id} checked={choice === voice.id} onChange={() => setChoice(voice.id)} /><span className="radio-mark" /><span className="voice-pick-copy"><strong>{voice.label}</strong><small>{voice.gender} · {voice.note}</small></span></label>)}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：我喜欢这个声音的自然感，但语速可以再慢一点……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交配音选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
+      {activeTab === "配音挑选" && <div className="audition voice-audition"><div className="intro"><p className="eyebrow">CHINESE VOICE AUDITION / 12 位候选人</p><h2>试听并选择你喜欢的声音</h2><p>共有 5 位女声和 7 位男声。请分别至少选择 1 位，也可以选择更多候选人。</p></div><form onSubmit={submitChoice}><div className="voice-selection-heading"><p className="choice-heading">试听与选择</p><div className="voice-requirements" aria-live="polite"><span className={hasFemaleVoice ? "done" : ""}>{hasFemaleVoice ? "✓ " : ""}女声至少 1 位</span><span className={hasMaleVoice ? "done" : ""}>{hasMaleVoice ? "✓ " : ""}男声至少 1 位</span><b>已选 {voiceChoices.length} 位</b></div></div><div className="voice-candidate-grid">{voices.map((voice) => { const selected = voiceChoices.includes(voice.id); return <article key={voice.id} className={`voice-pick-card ${selected ? "selected" : ""}`}><label className="voice-pick-selector"><input type="checkbox" name="voice" value={voice.id} checked={selected} onChange={() => toggleVoice(voice.id)} /><span className="check-mark" aria-hidden="true">{selected ? "✓" : ""}</span><span className="voice-pick-copy"><strong>{voice.label}</strong><small>{voice.gender} · {voice.note}</small></span></label><audio controls preload="none" src={`/audio/voice-auditions/${voice.id}.mp3`}>你的浏览器不支持音频播放。</audio></article>})}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：我喜欢这些声音的自然感，但语速可以再慢一点……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交配音选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
     </section>
     <footer>仅供内部评审 · 所有选择将被记录</footer>
   </main>;
