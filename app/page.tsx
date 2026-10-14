@@ -10,6 +10,14 @@ const lessonCandidates = [
   { id: "paper-collage", label: "方案 4", style: "纸张拼贴", detail: "纸张纹理、胶带照片、定格动画质感", url: "/content/lesson-01-web/4-paper-collage/paper/?lang=zh" },
   { id: "voiced-minimal", label: "方案 5", style: "极简数学 · 配音版", detail: "极简数学风格，加入旁白和背景音乐", url: "/content/lesson-01-web/5-voiced-minimal-math/math/?lang=zh" },
 ] as const;
+const autonomyCandidates = [
+  { id: "dots", label: "A1", group: "认知自治三部", style: "句号，由你落下", detail: "点阵视觉方案", url: "/content/cognitive-autonomy/cognitive-autonomy-html/1-dots-zh.html" },
+  { id: "blocks", label: "A2", group: "认知自治三部", style: "积木", detail: "积木视觉修订版", url: "/content/cognitive-autonomy/cognitive-autonomy-html/2-blocks-zh-v2.html" },
+  { id: "lines", label: "A3", group: "认知自治三部", style: "顺着线，问下去", detail: "线条视觉方案", url: "/content/cognitive-autonomy/cognitive-autonomy-html/3-lines-zh.html" },
+  { id: "model-mirror", label: "B1", group: "科普三部", style: "一个模型，照见你的思考", detail: "数学可视化风格", url: "/content/cognitive-autonomy/science-pop-html/A-model-mirror.html" },
+  { id: "wrong-answer", label: "B2", group: "科普三部", style: "你为什么会相信那个错的答案", detail: "问题驱动的科普风格", url: "/content/cognitive-autonomy/science-pop-html/B-wrong-answer.html" },
+  { id: "two-red-books", label: "B3", group: "科普三部", style: "两本红皮书", detail: "纪录片式解说风格", url: "/content/cognitive-autonomy/science-pop-html/C-two-red-books.html" },
+] as const;
 const voices = [
   { id: "steady", label: "A · 沉稳叙事", note: "克制、可信，适合课程讲解" },
   { id: "warm", label: "B · 自然亲和", note: "松弛、有温度，接近日常交流" },
@@ -25,6 +33,9 @@ export default function Home() {
   const [activeLesson, setActiveLesson] = useState(lessonCandidates[0].id);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [lessonComment, setLessonComment] = useState("");
+  const [activeAutonomy, setActiveAutonomy] = useState(autonomyCandidates[0].id);
+  const [autonomyScores, setAutonomyScores] = useState<Record<string, number>>({});
+  const [autonomyComment, setAutonomyComment] = useState("");
   const [choice, setChoice] = useState("");
   const [comment, setComment] = useState("");
   const [message, setMessage] = useState("");
@@ -41,6 +52,8 @@ export default function Home() {
   const greeting = useMemo(() => (name ? `${name}，你好` : "内容预览"), [name]);
   const selectedLesson = lessonCandidates.find((item) => item.id === activeLesson) ?? lessonCandidates[0];
   const ranking = useMemo(() => lessonCandidates.filter((item) => scores[item.id]).slice().sort((a, b) => (scores[b.id] - scores[a.id]) || lessonCandidates.indexOf(a) - lessonCandidates.indexOf(b)), [scores]);
+  const selectedAutonomy = autonomyCandidates.find((item) => item.id === activeAutonomy) ?? autonomyCandidates[0];
+  const autonomyRanking = useMemo(() => autonomyCandidates.filter((item) => autonomyScores[item.id]).slice().sort((a, b) => (autonomyScores[b.id] - autonomyScores[a.id]) || autonomyCandidates.indexOf(a) - autonomyCandidates.indexOf(b)), [autonomyScores]);
 
   async function enter(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMessage("");
@@ -60,6 +73,14 @@ export default function Home() {
     setBusy(true); setMessage("");
     const res = await fetch("/api/course-ranking", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, scores, ranking: ranking.map((item) => item.id), comment: lessonComment }) });
     setBusy(false); setMessage(res.ok ? "课程方案评分已记录，谢谢。" : "提交失败，请稍后再试。");
+  }
+
+  async function submitAutonomyRanking(e: FormEvent) {
+    e.preventDefault();
+    if (Object.keys(autonomyScores).length !== autonomyCandidates.length) { setMessage("请先为六个视频全部评分。"); return; }
+    setBusy(true); setMessage("");
+    const res = await fetch("/api/autonomy-ranking", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, scores: autonomyScores, ranking: autonomyRanking.map((item) => item.id), comment: autonomyComment }) });
+    setBusy(false); setMessage(res.ok ? "认知自治视频评分已记录，谢谢。" : "提交失败，请稍后再试。");
   }
 
   async function submitChoice(e: FormEvent) {
@@ -89,7 +110,18 @@ export default function Home() {
           <div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交课程评分"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div>
         </form>
       </div>}
-      {(activeTab === "推广视频" || activeTab === "认知自治") && <div className="placeholder"><div className="placeholder-number">0{tabs.indexOf(activeTab) + 1}</div><div><p className="eyebrow">{activeTab}</p><h2>内容即将放入这里</h2><p>已为你预留完整展示区域。收到 HTML 后可直接接入。</p></div></div>}
+      {activeTab === "推广视频" && <div className="placeholder"><div className="placeholder-number">02</div><div><p className="eyebrow">推广视频</p><h2>内容即将放入这里</h2><p>已为你预留完整展示区域。收到 HTML 后可直接接入。</p></div></div>}
+      {activeTab === "认知自治" && <div className="lesson-review autonomy-review">
+        <div className="lesson-heading"><div><p className="eyebrow">COGNITIVE AUTONOMY / 六个方案</p><h2>认知自治视频评审</h2><p>两组共六个中文版本。依次观看，并按个人喜好为每个方案打 1–5 分。</p></div><div className="score-progress"><strong>{Object.keys(autonomyScores).length}/6</strong><span>已评分</span></div></div>
+        <div className="candidate-tabs six-tabs">{autonomyCandidates.map((item) => <button key={item.id} className={activeAutonomy === item.id ? "active" : ""} onClick={() => setActiveAutonomy(item.id)}><span>{item.group} · {item.label}</span><small>{item.style}</small>{autonomyScores[item.id] && <b>{autonomyScores[item.id]} 分</b>}</button>)}</div>
+        <div className="lesson-player"><div className="frame-wrap"><iframe key={selectedAutonomy.id} src={selectedAutonomy.url} title={`${selectedAutonomy.label} ${selectedAutonomy.style}`} allow="autoplay; fullscreen" allowFullScreen /></div><div className="player-caption"><div><strong>{selectedAutonomy.label} · {selectedAutonomy.style}</strong><p>{selectedAutonomy.group} · {selectedAutonomy.detail}</p></div><a href={selectedAutonomy.url} target="_blank" rel="noreferrer">新窗口观看 ↗</a></div><div className="voice-warning"><strong>配音提示</strong><span>请忽略视频中目前的低质量配音。具体配音请到“配音挑选”界面进行评价。</span></div></div>
+        <form className="lesson-form" onSubmit={submitAutonomyRanking}>
+          <div className="score-list">{autonomyCandidates.map((item) => <div className="score-item" key={item.id}><button type="button" className="score-name" onClick={() => { setActiveAutonomy(item.id); document.querySelector(".autonomy-review")?.scrollIntoView({ behavior: "smooth" }); }}><span>{item.label}</span><strong>{item.style}</strong></button><div className="score-buttons" aria-label={`${item.label}评分`}>{[1,2,3,4,5].map((value) => <button type="button" key={value} className={(autonomyScores[item.id] ?? 0) >= value ? "filled" : ""} aria-label={`${value}分`} onClick={() => setAutonomyScores((current) => ({ ...current, [item.id]: value }))}>{value}</button>)}</div><span className="score-value">{autonomyScores[item.id] ? `${autonomyScores[item.id]} 分` : "待评分"}</span></div>)}</div>
+          <div className="ranking-panel"><p className="eyebrow">你的当前排序</p>{autonomyRanking.length ? <ol>{autonomyRanking.map((item) => <li key={item.id}><span>{item.label} · {item.style}</span><b>{autonomyScores[item.id]} 分</b></li>)}</ol> : <p className="muted">评分后将在这里显示排序。</p>}</div>
+          <label className="comment-label" htmlFor="autonomy-comment">补充建议 <span>选填</span></label><textarea id="autonomy-comment" value={autonomyComment} onChange={(e) => setAutonomyComment(e.target.value)} maxLength={500} placeholder="你喜欢或不喜欢哪些画面、节奏或叙事方式？" />
+          <div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交认知自治评分"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div>
+        </form>
+      </div>}
       {activeTab === "配音挑选" && <div className="audition"><div className="intro"><p className="eyebrow">VOICE AUDITION</p><h2>请选择你最喜欢的配音风格</h2><p>试听素材接入后，每个候选卡片会显示播放器。现在可以先完成选择和意见提交。</p></div><form onSubmit={submitChoice}><div className="voice-grid">{voices.map((voice) => <label key={voice.id} className={`voice-card ${choice === voice.id ? "selected" : ""}`}><input type="radio" name="voice" value={voice.id} checked={choice === voice.id} onChange={() => setChoice(voice.id)} /><span className="radio-mark" /><strong>{voice.label}</strong><small>{voice.note}</small><span className="audio-placeholder">试听文件待上传</span></label>)}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：语速可以再慢一点，情绪再克制一些……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
     </section>
     <footer>仅供内部评审 · 所有选择将被记录</footer>

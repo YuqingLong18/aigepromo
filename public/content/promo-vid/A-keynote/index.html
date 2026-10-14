@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIGE Promo</title>
+<!--
+  AIGE (Tsinghua AI General Education System) — 60s promo, built with Three.js.
+  Open with ?play to preview in real time (serve this folder over http).
+  The renderer (render.mjs) calls window.renderFrame(t) for each frame instead.
+-->
+<style>
+  :root {
+    --grad: linear-gradient(100deg, #0071e3 0%, #5e5ce6 40%, #af52de 72%, #ff375f 100%);
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+  }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: 'Inter Display', 'Inter', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden;
+    background: #fff; }
+  canvas { position: absolute; inset: 0; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; will-change: transform, opacity, filter; }
+  .eyebrow { font-size: 30px; font-weight: 500; letter-spacing: 0.02em; color: var(--muted); }
+  .h1 { font-size: 112px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
+  .h2 { font-size: 84px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; }
+  .sub { font-size: 36px; font-weight: 500; letter-spacing: -0.01em; color: #6e6e73; line-height: 1.35; }
+  .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .mega { font-size: 260px; font-weight: 800; letter-spacing: -0.05em; line-height: 1; }
+  .label { position: absolute; opacity: 0; white-space: nowrap; }
+  .label b { display: block; font-size: 34px; font-weight: 650; letter-spacing: -0.015em; color: var(--ink); }
+  .label span { display: block; font-size: 24px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+  .stats { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 120px; }
+  .stat { text-align: center; opacity: 0; }
+  .stat .n { font-size: 110px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .stat .c { font-size: 28px; font-weight: 500; color: #6e6e73; margin-top: 14px; }
+  .partners { position: absolute; left: 0; right: 0; display: grid; grid-template-columns: repeat(4, 360px); justify-content: center; gap: 36px; }
+  .partner { opacity: 0; border-radius: 28px; padding: 38px 30px; background: #f5f5f7; border: 1px solid #f5f5f7; text-align: left; }
+  .partner b { display: block; font-size: 31px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; }
+  .partner span { display: block; font-size: 22px; color: var(--muted); margin-top: 14px; line-height: 1.35; }
+  .url { font-size: 38px; font-weight: 500; letter-spacing: 0.01em; color: #1d1d1f; }
+  .pill { display: inline-block; padding: 12px 28px; border-radius: 999px; border: 1.5px solid #d2d2d7; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1920" height="1080"></canvas>
+
+  <!-- Scene 1 -->
+  <div class="t h2" id="s1a" style="top:800px">Every generation learns a new language.</div>
+  <div class="t h1" id="s1b" style="top:790px">Ours is <span class="grad">AI.</span></div>
+
+  <!-- Scene 2 -->
+  <div class="t mega grad" id="s2a" style="top:330px">AIGE</div>
+  <div class="t sub" id="s2b" style="top:620px; color:#1d1d1f">Tsinghua AI General Education System</div>
+  <div class="t eyebrow" id="s2c" style="top:690px">A scientific, systematic, cutting-edge source of AI knowledge.</div>
+
+  <!-- Scene 3: Y framework -->
+  <div class="t eyebrow" id="s3e" style="top:96px">The Y-shaped framework</div>
+  <div class="t h2" id="s3a" style="top:140px">One system. <span class="grad">Every stage.</span></div>
+  <div class="label" id="lb0"><b>Primary</b><span>Spark curiosity</span></div>
+  <div class="label" id="lb1"><b>Junior secondary</b><span>Build knowledge</span></div>
+  <div class="label" id="lb2"><b>Senior secondary</b><span>Extend and innovate</span></div>
+  <div class="label" id="lb3" style="text-align:right"><b>Every university major</b><span>A shared language for AI</span></div>
+  <div class="label" id="lb4"><b>CS &amp; AI majors</b><span>A clearer path in</span></div>
+
+  <!-- Scene 4: Open resources -->
+  <div class="t eyebrow" id="s4e" style="top:96px">Public-good. Open source.</div>
+  <div class="t h1" id="s4a" style="top:140px">Open <span class="grad">by design.</span></div>
+  <div class="t sub" id="s4b" style="top:850px">Slides, lesson plans, practice manuals, micro-videos and student guides.<br>Free to use. Free to reuse.</div>
+  <div class="t" id="s4c" style="top:440px"><div class="stat" style="opacity:1"><div class="n grad" id="n200">0</div><div class="c">teachers contributing, openly shared</div></div></div>
+
+  <!-- Scene 5: Built together -->
+  <div class="t h1" id="s5a" style="top:110px">Built <span class="grad">together.</span></div>
+  <div class="stats" id="s5s" style="top:810px">
+    <div class="stat" id="st0"><div class="n" id="n300">0</div><div class="c">practice units</div></div>
+    <div class="stat" id="st1"><div class="n" id="n1000">0</div><div class="c">rural primary schools</div></div>
+    <div class="stat" id="st2"><div class="n" id="n50000">0</div><div class="c">students reached</div></div>
+  </div>
+
+  <!-- Scene 6: Global -->
+  <div class="t eyebrow" id="s6e" style="top:96px">Global English copyright output, completed.</div>
+  <div class="t h1" id="s6a" style="top:140px">Now, <span class="grad">for the world.</span></div>
+  <div class="t sub" id="s6b" style="top:880px">Primary, junior and senior editions, in Chinese and English.<br>100+ courses and videos on China's National Smart Education Platform.</div>
+
+  <!-- Scene 7: Partners -->
+  <div class="t eyebrow" id="s7e" style="top:270px">Founded by</div>
+  <div class="t h2" id="s7a" style="top:320px">A partnership across <span class="grad">every level.</span></div>
+  <div class="partners" id="s7p" style="top:530px">
+    <div class="partner" id="p0"><b>Department of Computer Science, Tsinghua University</b><span>Academic direction</span></div>
+    <div class="partner" id="p1"><b>Tsinghua University Press</b><span>Publishing and course resources</span></div>
+    <div class="partner" id="p2"><b>Tsinghua High School</b><span>Secondary course pilots</span></div>
+    <div class="partner" id="p3"><b>Tsinghua Primary School</b><span>Interest and literacy</span></div>
+  </div>
+
+  <!-- Scene 8: End card -->
+  <div class="t mega grad" id="s8a" style="top:230px">AIGE</div>
+  <div class="t h2" id="s8b" style="top:520px">Building Cognitive Autonomy for All.</div>
+  <div class="t h2 grad" id="s8d" style="top:615px">Together.</div>
+  <div class="t" id="s8c" style="top:790px"><span class="url pill">thuaige.org</span></div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+// ---------- timing helpers ----------
+const DURATION = 60;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeInOut = x => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOutExpo = x => { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+
+// seeded RNG so every render is identical
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261013);
+const gauss = () => { let u = 0, v = 0; while (u === 0) u = R(); v = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+// ---------- renderer ----------
+const W = 1920, H = 1080;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.setClearColor(0x000000, 0);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 400);
+
+// ---------- particle field with morph targets ----------
+const N = 9000;
+const fib = (i, n, r) => { const y = 1 - (i + 0.5) / n * 2, rad = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i; return [Math.cos(th) * rad * r, y * r, Math.sin(th) * rad * r]; };
+
+// pseudo-continents for the globe: smooth noise from summed sines
+const land = (x, y, z) => Math.sin(x * 1.7 + 0.3) * Math.cos(y * 2.1 - 1.1) + Math.sin(z * 1.9 + y * 0.8) * 0.8 + Math.cos(x * 3.1 - z * 2.3) * 0.35;
+
+const T = { scatter: [], core: [], ring: [], Y: [], shell: [], globe: [], final: [] };
+const glob = [];   // per-particle land flag for globe brightness
+const seedArr = [];
+const Ynodes = { trunkTop: [0, 0.2, 0], base: [0, -6.4, 0], left: [-5.6, 5.4, 0], right: [5.6, 5.4, 0] };
+const segPoint = (a, b, k, spread) => [lerp(a[0], b[0], k) + gauss() * spread, lerp(a[1], b[1], k) + gauss() * spread, lerp(a[2], b[2], k) + gauss() * spread];
+for (let i = 0; i < N; i++) {
+  seedArr.push(R());
+  // scatter: deep space
+  { const p = fib(Math.floor(R() * N), N, 0.05 + R() * 0.25); T.scatter.push(p); }
+  // core: glowing sphere
+  { const p = fib(i, N, 3.0 + gauss() * 0.05); T.core.push(p); }
+  // ring: halo behind the wordmark
+  { const a = R() * Math.PI * 2, r = 15 + gauss() * 0.3; T.ring.push([Math.cos(a) * r, -5.2 + Math.sin(a) * r * 0.1 + gauss() * 0.08, Math.sin(a) * r * 0.6 - 4]); }
+  // Y: trunk + two arms + bright nodes
+  { const s = R(); let p;
+    if (s < 0.36) p = segPoint(Ynodes.base, Ynodes.trunkTop, R(), 0.16);
+    else if (s < 0.6) p = segPoint(Ynodes.trunkTop, Ynodes.left, R(), 0.16);
+    else if (s < 0.84) p = segPoint(Ynodes.trunkTop, Ynodes.right, R(), 0.16);
+    else { const nodes = [[0, -5.8, 0], [0, -3.4, 0], [0, -1.0, 0], Ynodes.left, Ynodes.right]; const n = nodes[Math.floor(R() * 5)]; const q = fib(Math.floor(R() * 999), 999, 0.42 + R() * 0.12); p = [n[0] + q[0], n[1] + q[1], n[2] + q[2]]; }
+    T.Y.push(p); }
+  // shell: wide sphere of dust behind the resource cards
+  { const p = fib(i, N, 16 + R() * 10); T.shell.push(p); }
+  // globe: dotted earth with pseudo-continents
+  { const p = fib(i, N, 5.2); const l = land(p[0] / 5.2 * 2, p[1] / 5.2 * 2, p[2] / 5.2 * 2); glob.push(l > 0.25 ? 1.35 : 0.1); T.globe.push(p); }
+  // final: thin wide ring
+  { const a = R() * Math.PI * 2, r = 16 + gauss() * 0.25; T.final.push([Math.cos(a) * r, -8.8 + Math.sin(a) * r * 0.07 + gauss() * 0.05, Math.sin(a) * r * 0.5 - 6]); }
+}
+
+// keyframes: [time, target]; morph happens across [time - 2.2, time]
+const KEYS = [[0, 'scatter'], [3.6, 'core'], [8.0, 'ring'], [13.4, 'Y'], [22.6, 'shell'], [33.6, 'globe'], [51.4, 'shell'], [55.8, 'final']];
+const MORPH = 2.4;
+
+const geo = new THREE.BufferGeometry();
+const pos = new Float32Array(N * 3), col = new Float32Array(N * 3), size = new Float32Array(N), rnd = new Float32Array(N);
+const palette = [new THREE.Color('#0071e3'), new THREE.Color('#5e5ce6'), new THREE.Color('#af52de'), new THREE.Color('#1d1d1f'), new THREE.Color('#ff375f')];
+for (let i = 0; i < N; i++) {
+  const c = palette[Math.floor(seedArr[i] * 5)];
+  col.set([c.r, c.g, c.b], i * 3);
+  size[i] = 0.6 + Math.pow(R(), 3) * 2.2;
+  rnd[i] = seedArr[i];
+}
+geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+geo.setAttribute('size', new THREE.BufferAttribute(size, 1));
+geo.setAttribute('rnd', new THREE.BufferAttribute(rnd, 1));
+const bright = new Float32Array(N).fill(1);
+geo.setAttribute('bright', new THREE.BufferAttribute(bright, 1));
+
+const pMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+  uniforms: { uTime: { value: 0 }, uAlpha: { value: 1 }, uScale: { value: 1 } },
+  vertexShader: `
+    attribute float size; attribute float rnd; attribute float bright; attribute vec3 color;
+    uniform float uTime; uniform float uScale;
+    varying vec3 vCol; varying float vA;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      float tw = 0.75 + 0.25 * sin(uTime * (1.5 + rnd * 3.0) + rnd * 40.0);
+      gl_PointSize = max(1.5, size * uScale * 46.0 / -mv.z);
+      vCol = color; vA = tw * bright;
+    }`,
+  fragmentShader: `
+    uniform float uAlpha; varying vec3 vCol; varying float vA;
+    void main() {
+      vec2 d = gl_PointCoord - 0.5; float r = length(d);
+      float a = smoothstep(0.5, 0.38, r);
+      gl_FragColor = vec4(vCol, a * clamp(vA, 0.0, 1.0) * 0.85 * uAlpha);
+    }`
+});
+const points = new THREE.Points(geo, pMat);
+scene.add(points);
+
+// ---------- Y framework connecting lines ----------
+const yGroup = new THREE.Group(); scene.add(yGroup);
+const yLineMat = new THREE.LineBasicMaterial({ color: 0xb8b8c0, transparent: true, opacity: 0 });
+for (const [a, b] of [[Ynodes.base, Ynodes.trunkTop], [Ynodes.trunkTop, Ynodes.left], [Ynodes.trunkTop, Ynodes.right]]) {
+  const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]);
+  yGroup.add(new THREE.Line(g, yLineMat));
+}
+const yLabelAnchors = [[0, -5.8, 0], [0, -3.4, 0], [0, -1.0, 0], Ynodes.left, Ynodes.right].map(p => new THREE.Vector3(...p));
+
+// ---------- resource cards ----------
+function cardTexture(title, caption, icon, hue) {
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 800; 
+  const g = cv.getContext('2d');
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.13)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
+  rr(24, 18, 592, 760, 60); g.fillStyle = '#ffffff'; g.fill(); g.restore();
+  g.lineWidth = 2; g.strokeStyle = '#e8e8ed'; g.stroke();
+  // icon tile
+  const ig = g.createLinearGradient(60, 70, 220, 230);
+  ig.addColorStop(0, `hsl(${hue},95%,72%)`); ig.addColorStop(1, `hsl(${hue + 50},90%,66%)`);
+  rr(60, 70, 160, 160, 40); g.fillStyle = ig; g.fill();
+  g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.save(); g.translate(140, 150); icon(g); g.restore();
+  g.fillStyle = '#1d1d1f'; g.font = '700 64px "Inter Display", Inter, sans-serif';
+  const lines = title.split('\n'); lines.forEach((l, i) => g.fillText(l, 60, 360 + i * 74));
+  g.fillStyle = '#6e6e73'; g.font = '500 34px Inter, sans-serif';
+  caption.split('\n').forEach((l, i) => g.fillText(l, 60, 360 + lines.length * 74 + 30 + i * 46));
+  g.fillStyle = '#86868b'; g.font = '600 26px Inter, sans-serif'; g.fillText('FREE  ·  OPEN  ·  EN / 中文', 60, 730);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; return tex;
+}
+const icons = {
+  slides: g => { g.strokeRect(-48, -36, 96, 64); g.beginPath(); g.moveTo(0, 28); g.lineTo(0, 46); g.moveTo(-22, 46); g.lineTo(22, 46); g.stroke(); },
+  plan: g => { g.strokeRect(-36, -48, 72, 96); g.beginPath(); for (const y of [-22, 0, 22]) { g.moveTo(-18, y); g.lineTo(18, y); } g.stroke(); },
+  manual: g => { g.beginPath(); g.moveTo(0, -34); g.lineTo(-50, -44); g.lineTo(-50, 40); g.lineTo(0, 50); g.lineTo(50, 40); g.lineTo(50, -44); g.closePath(); g.moveTo(0, -34); g.lineTo(0, 50); g.stroke(); },
+  video: g => { g.beginPath(); g.moveTo(-26, -40); g.lineTo(40, 0); g.lineTo(-26, 40); g.closePath(); g.fill(); },
+  guide: g => { g.beginPath(); g.arc(0, 0, 44, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.moveTo(-20, 2); g.lineTo(-4, 18); g.lineTo(24, -16); g.stroke(); },
+  open: g => { g.beginPath(); g.arc(0, 0, 44, -0.25 * Math.PI, 1.25 * Math.PI); g.stroke(); g.beginPath(); g.moveTo(0, -20); g.lineTo(0, 20); g.moveTo(-20, 0); g.lineTo(20, 0); g.stroke(); },
+};
+const cardsDef = [
+  ['Slides', 'Ready for the\nclassroom', icons.slides, 205],
+  ['Lesson\nPlans', 'Step by step,\nfor every teacher', icons.plan, 235],
+  ['Practice\nManuals', 'Project-based\nlearning', icons.manual, 265],
+  ['Micro\nVideos', 'Short lessons and\nflipped classrooms', icons.video, 295],
+  ['Student\nGuides', 'Track every task', icons.guide, 320],
+  ['Open\nMaterials', 'Free to reuse', icons.open, 345],
+];
+const cardGroup = new THREE.Group(); scene.add(cardGroup);
+const cards = cardsDef.map(([t, c, ic, hue], i) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.0), new THREE.MeshBasicMaterial({ map: cardTexture(t, c, ic, hue), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  m.userData.i = i; cardGroup.add(m); return m;
+});
+
+// ---------- globe arcs ----------
+const globeGroup = new THREE.Group(); scene.add(globeGroup);
+const landPts = T.globe.filter((_, i) => glob[i] > 1);
+const arcs = [];
+const arcR = rng(77);
+for (let k = 0; k < 22; k++) {
+  const a = new THREE.Vector3(...landPts[Math.floor(arcR() * landPts.length)]);
+  let b; do { b = new THREE.Vector3(...landPts[Math.floor(arcR() * landPts.length)]); } while (a.angleTo(b) < 0.6 || a.angleTo(b) > 1.5);
+  const pts = [];
+  for (let s = 0; s <= 64; s++) {
+    const k2 = s / 64; const v = new THREE.Vector3().copy(a).normalize().lerp(b.clone().normalize(), k2).normalize();
+    v.multiplyScalar(5.25 + Math.sin(Math.PI * k2) * (0.35 + a.angleTo(b) * 0.55)); pts.push(v);
+  }
+  const g = new THREE.BufferGeometry().setFromPoints(pts);
+  const m = new THREE.LineBasicMaterial({ color: palette[k % 3 === 0 ? 4 : k % 2 ? 0 : 2], transparent: true, opacity: 0 });
+  const line = new THREE.Line(g, m); line.geometry.setDrawRange(0, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 12), new THREE.MeshBasicMaterial({ color: 0x0071e3, transparent: true, opacity: 0 }));
+  globeGroup.add(line, head);
+  arcs.push({ line, head, pts, start: 34.4 + k * 0.7 + arcR() * 0.4, dur: 1.6 + arcR() * 0.6 });
+}
+const globeRot = new THREE.Matrix4(); const tmpV = new THREE.Vector3();
+
+// ---------- camera path ----------
+const CAM = [
+  // t, position, lookAt
+  [0, [0, -1.6, 60], [0, -1.6, 0]],
+  [4.5, [0, -1.6, 22], [0, -1.6, 0]],
+  [7.5, [0, -1.0, 19], [0, -1.0, 0]],
+  [12.0, [0, 0.5, 24], [0, 0, 0]],
+  [14.5, [-4, 0.5, 28], [0, 0.5, 0]],
+  [21.5, [4, 1.2, 26.5], [0, 0.5, 0]],
+  [23.5, [0, 2.5, 19], [0, 0.4, 0]],
+  [32.5, [0, 2, 17], [0, 0.4, 0]],
+  [35.0, [0, 0.4, 28], [0, -0.3, 0]],
+  [44.0, [0, 0.4, 24.5], [0, -0.3, 0]],
+  [50.4, [0, 1.5, 23], [0, 0, 0]],
+  [55.0, [0, 0, 30], [0, 0, 0]],
+  [60.0, [0, 0, 26], [0, 0, 0]],
+];
+function camAt(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const [t0, p0, l0] = CAM[i], [t1, p1, l1] = CAM[i + 1];
+  const k = easeInOut(prog(t, t0, t1));
+  camera.position.set(lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k), lerp(p0[2], p1[2], k));
+  camera.lookAt(lerp(l0[0], l1[0], k), lerp(l0[1], l1[1], k), lerp(l0[2], l1[2], k));
+}
+
+// ---------- DOM text choreography ----------
+const $ = id => document.getElementById(id);
+// [id, in, out, dy]
+const TEXT = [
+  ['s1a', 0.8, 3.6], ['s1b', 4.0, 6.6],
+  ['s2a', 7.4, 12.2, 40], ['s2b', 8.2, 12.2], ['s2c', 9.0, 12.2],
+  ['s3e', 13.2, 21.8], ['s3a', 13.4, 21.8],
+  ['s4e', 22.8, 32.4], ['s4a', 23.0, 32.4], ['s4b', 24.6, 32.4], ['s4c', 28.6, 32.4, 20],
+  ['s5a', 33.6, 43.6],
+  ['s6e', 44.4, 50.4], ['s6a', 44.6, 50.4], ['s6b', 45.8, 50.4],
+  ['s7e', 50.6, 54.8], ['s7a', 50.8, 54.8],
+  ['s8a', 55.2, 61, 30], ['s8b', 55.9, 61], ['s8d', 56.6, 61], ['s8c', 57.2, 61],
+];
+function show(el, t, tin, tout, dy = 34, fin = 0.8, fout = 0.55) {
+  const a = easeOutExpo(prog(t, tin, tin + fin)), b = smooth(prog(t, tout - fout, tout));
+  const o = a * (1 - b);
+  el.style.opacity = o.toFixed(4);
+  el.style.filter = `blur(${((1 - a) * 14 + b * 10).toFixed(2)}px)`;
+  el.style.transform = `translateY(${((1 - a) * dy - b * 12).toFixed(2)}px) scale(${(1 + b * 0.03).toFixed(4)})`;
+}
+const counters = [['n200', 200, 28.8], ['n300', 300, 35.6], ['n1000', 1000, 36.6], ['n50000', 50000, 37.6]];
+const fmt = n => n.toLocaleString('en-US') + '+';
+
+// ---------- frame ----------
+const ENDFADE = [59.3, 60];
+window.renderFrame = function (t) {
+  // particle morph
+  let ki = 0; while (ki < KEYS.length - 1 && t >= KEYS[ki + 1][0] - MORPH) ki++;
+  const from = T[KEYS[ki][1]];
+  const next = KEYS[Math.min(ki + 1, KEYS.length - 1)];
+  const to = T[next[1]];
+  const mStart = next[0] - MORPH;
+  const globeAngle = t * 0.16;
+  globeRot.makeRotationFromEuler(new THREE.Euler(0.38, globeAngle, 0, 'XYZ'));
+  const isGlobe = n => n === 'globe';
+  for (let i = 0; i < N; i++) {
+    const r = rnd[i];
+    // staggered morph: each particle starts a little later than the last
+    const k = ki === KEYS.length - 1 ? 0 : easeInOut(prog(t, mStart + r * 0.8, mStart + r * 0.8 + MORPH - 0.8));
+    let a = from[i], b = to[i];
+    let ax = a[0], ay = a[1], az = a[2], bx = b[0], by = b[1], bz = b[2];
+    if (isGlobe(KEYS[ki][1])) { tmpV.set(ax, ay, az).applyMatrix4(globeRot); ax = tmpV.x; ay = tmpV.y; az = tmpV.z; }
+    if (isGlobe(next[1])) { tmpV.set(bx, by, bz).applyMatrix4(globeRot); bx = tmpV.x; by = tmpV.y; bz = tmpV.z; }
+    // gentle swirl while in flight
+    const fly = Math.sin(Math.PI * k) * (2 + r * 3);
+    const drift = 0.06 + (KEYS[ki][1] === 'scatter' ? 0.6 : 0);
+    pos[i * 3] = lerp(ax, bx, k) + Math.sin(t * 0.7 + r * 50) * drift + Math.cos(r * 90) * fly;
+    pos[i * 3 + 1] = lerp(ay, by, k) + Math.cos(t * 0.6 + r * 70) * drift + Math.sin(r * 60) * fly * 0.6;
+    pos[i * 3 + 2] = lerp(az, bz, k) + Math.sin(t * 0.5 + r * 30) * drift;
+    const ga = isGlobe(KEYS[ki][1]) ? glob[i] : 1, gb = isGlobe(next[1]) ? glob[i] : 1;
+    bright[i] = lerp(ga, gb, k);
+  }
+  geo.attributes.position.needsUpdate = true;
+  geo.attributes.bright.needsUpdate = true;
+  pMat.uniforms.uTime.value = t;
+  // the core pulses before it becomes the ring
+  pMat.uniforms.uScale.value = 1 + 0.5 * Math.exp(-Math.pow((t - 6.6) / 0.5, 2));
+  pMat.uniforms.uAlpha.value = smooth(prog(t, 0.2, 1.0)) * (1 - smooth(prog(t, 21.6, 23.2)) * (1 - smooth(prog(t, 32.6, 34)))) * (1 - smooth(prog(t, 50.0, 51.0)) * (1 - smooth(prog(t, 54.6, 55.8)))) * (1 - smooth(prog(t, ...ENDFADE)));
+  points.rotation.y = (t > 22 && t < 33.5) ? (t - 22) * 0.03 : 0;
+
+  // Y lines + labels
+  const yIn = smooth(prog(t, 14.6, 16.4)) * (1 - smooth(prog(t, 21.2, 22.2)));
+  yLineMat.opacity = 0.35 * yIn;
+  camAt(t); camera.updateMatrixWorld();
+  const labelTimes = [15.0, 15.8, 16.6, 17.6, 18.2];
+  yLabelAnchors.forEach((v, i) => {
+    const el = $('lb' + i); const p = v.clone().project(camera);
+    const x = (p.x * 0.5 + 0.5) * W, y = (-p.y * 0.5 + 0.5) * H;
+    if (i < 3) { el.style.left = (x + 64) + 'px'; el.style.top = (y - 36) + 'px'; }
+    else if (i === 3) { el.style.left = (x - 60) + 'px'; el.style.top = (y - 40) + 'px'; el.style.transform = 'translateX(-100%)'; }
+    else { el.style.left = (x + 60) + 'px'; el.style.top = (y - 40) + 'px'; }
+    const a = easeOutExpo(prog(t, labelTimes[i], labelTimes[i] + 0.8)) * (1 - smooth(prog(t, 21.2, 21.8)));
+    el.style.opacity = a.toFixed(3);
+    el.style.filter = `blur(${((1 - a) * 8).toFixed(2)}px)`;
+  });
+
+  // cards carousel
+  const cIn = smooth(prog(t, 23.4, 25.4)), cOut = smooth(prog(t, 31.8, 33.0));
+  cardGroup.position.set(0, -0.2, 0);
+  cardGroup.rotation.y = -t * 0.22;
+  cards.forEach((m, i) => {
+    const a = i / cards.length * Math.PI * 2;
+    const r = 6.2 + (1 - cIn) * 4 + cOut * 6;
+    m.position.set(Math.sin(a) * r, Math.sin(t * 0.8 + i) * 0.18 + (1 - cIn) * -2, Math.cos(a) * r);
+    m.rotation.y = a; // face outward
+    // dim cards that face away
+    const wp = m.getWorldPosition(new THREE.Vector3());
+    const front = clamp((wp.z + 6.2) / 12.4);
+    m.material.opacity = cIn * (1 - cOut) * (0.18 + 0.82 * front) * (1 - 0.85 * smooth(prog(t, 28.4, 29.2)) * (1 - smooth(prog(t, 31.6, 32.4))));
+  });
+
+  // globe arcs
+  globeGroup.rotation.set(0.38, globeAngle, 0, 'XYZ');
+  const gOut = smooth(prog(t, 49.9, 50.9));
+  arcs.forEach(A => {
+    // arcs repeat every 9s while the globe is up
+    let lt = t - A.start; if (lt > 0 && t < 50) lt = lt % 9;
+    const draw = easeInOut(clamp(lt / A.dur)), fade = 1 - smooth(clamp((lt - A.dur - 1.6) / 1.2));
+    const on = lt > 0 ? 1 : 0;
+    A.line.geometry.setDrawRange(0, Math.floor(draw * 65));
+    A.line.material.opacity = 0.85 * on * fade * (1 - gOut);
+    const hp = A.pts[Math.min(64, Math.floor(draw * 64))];
+    A.head.position.copy(hp);
+    A.head.material.opacity = on * (draw < 1 ? 1 : 0) * (1 - gOut);
+  });
+
+  // text
+  for (const [id, a, b, dy] of TEXT) show($(id), t, a, b, dy);
+  // scene 4 headline lifts away when the stat appears
+  for (const [id, n, t0] of counters) $(id).textContent = fmt(Math.round(n * easeOutExpo(prog(t, t0, t0 + 1.8))));
+  ['st0', 'st1', 'st2'].forEach((id, i) => show($(id), t, 35.4 + i, 43.6, 40));
+  ['p0', 'p1', 'p2', 'p3'].forEach((id, i) => show($(id), t, 51.3 + i * 0.25, 54.8, 40));
+
+  // final fade to black
+  $('stage').style.opacity = (1 - smooth(prog(t, ...ENDFADE))).toFixed(4); // fades to the white page
+  renderer.render(scene, camera);
+};
+
+// fit the 1920x1080 stage to any window when previewing
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`; }
+if (location.search.includes('play')) {
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = () => { window.renderFrame(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  loop();
+} else {
+  window.renderFrame(0);
+}
+document.fonts.ready.then(() => { window.__ready = true; });
+</script>
+</body>
+</html>

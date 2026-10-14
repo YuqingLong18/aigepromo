@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIGE Promo B (Chinese)</title>
+<link rel="stylesheet" href="../vendor/noto-sc/500.css">
+<link rel="stylesheet" href="../vendor/noto-sc/700.css">
+<link rel="stylesheet" href="../vendor/noto-sc/900.css">
+<!--
+  Concept B, "The Dot": beat-synced kinetic typography on white. One flat gradient Three.js dot
+  is the full stop of every sentence; it walks the learning path, multiplies into
+  1,000 schools, becomes a globe, and returns as the period in "AIGE."
+  Open with ?play to preview (serve the v2 folder over http). render.mjs calls window.renderFrame(t).
+-->
+<style>
+  :root { --ink: #1d1d1f; --muted: #6e6e73; --blue: #0071e3;
+    --grad: linear-gradient(100deg, #0071e3 0%, #5e5ce6 45%, #af52de 75%, #ff375f 100%); }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #fff; }
+  canvas { position: absolute; inset: 0; }
+  .p { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+  .p .w { display: inline-block; opacity: 0; will-change: transform, opacity, filter; }
+  .xxl { font-size: 260px; font-weight: 800; letter-spacing: -0.055em; line-height: 1; }
+  .xl { font-size: 200px; font-weight: 750; letter-spacing: -0.05em; line-height: 1; }
+  .l { font-size: 120px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+  .m { font-size: 80px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .s { font-size: 36px; font-weight: 500; letter-spacing: -0.005em; color: var(--muted); }
+  .xs { font-size: 23px; font-weight: 500; color: #86868b; letter-spacing: 0.005em; }
+  .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; }
+  .slot { display: inline-block; width: 0.3em; height: 0.3em; margin-left: 0.04em; }
+  .pill { display: inline-block; padding: 12px 30px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 38px; font-weight: 500; color: var(--ink); }
+  svg#path { position: absolute; inset: 0; }
+  .stop { position: absolute; white-space: nowrap; text-align: center; transform: translateX(-50%); opacity: 0; }
+  .stop b { display: block; font-size: 34px; font-weight: 650; letter-spacing: -0.015em; }
+  .stop span { display: block; font-size: 24px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+  /* Chinese typesetting: CJK glyphs need neutral tracking */
+  .xxl, .xl, .l, .m { letter-spacing: 0; }
+  .xxl { font-weight: 900; } .xl, .l { font-weight: 900; } .m { font-weight: 700; }
+  .s { letter-spacing: 0.04em; }
+  /* the wordmark and the big numbers stay in the Latin display face */
+  #p4, #e1, .num { font-family: 'Inter Display', 'Noto Sans SC', sans-serif; letter-spacing: -0.05em; font-weight: 800; }
+  .p .w { white-space: pre; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="path" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <path id="trunk" d="M 300 620 L 1340 620" fill="none" stroke="#d2d2d7" stroke-width="4" stroke-linecap="round"/>
+    <path id="armA" d="M 1340 620 C 1400 620, 1380 470, 1460 470" fill="none" stroke="#d2d2d7" stroke-width="4" stroke-linecap="round"/>
+    <path id="armB" d="M 1340 620 C 1400 620, 1380 770, 1460 770" fill="none" stroke="#d2d2d7" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <div class="stop" id="st0" style="left:340px; top:670px"><b>小学</b><span>兴趣养成</span></div>
+  <div class="stop" id="st1" style="left:700px; top:670px"><b>初中</b><span>知识体系构建</span></div>
+  <div class="stop" id="st2" style="left:1060px; top:670px"><b>高中</b><span>拓展创新</span></div>
+  <div class="stop" id="st3" style="left:1460px; top:360px; transform:none; text-align:left; margin-left:44px"><b>大学所有专业</b><span>通向跨学科融合与创新</span></div>
+  <div class="stop" id="st4" style="left:1460px; top:735px; transform:none; text-align:left; margin-left:44px"><b>计算机与人工智能专业</b><span>更清晰的进入路径</span></div>
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div id="text"></div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+
+const DURATION = 60, W = 1920, H = 1080;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeInOut = x => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOutExpo = x => { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const easeOutBack = x => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const $ = id => document.getElementById(id);
+
+// ---------- phrases ----------
+// Tokens: "*word" gradient, "a_b" keeps words together, "•" the dot's slot, "#200" a counting number, "|" line break.
+// [id, t0, t1, class, top, text, stagger, fast]
+const PHRASES = [
+  ['p1', 1.2, 4.3, 'l', 470, 'AI_正在 改变 一切•', 0.3],
+  ['p2', 4.8, 7.7, 'l', 470, '谁 能够 真正 读懂_AI？', 0.24],
+  ['p3', 8.4, 10.7, 'xxl', 400, '*每一个人•', 0, 1],
+  ['p4e', 11.2, 15.0, 's', 330, '认识', 0],
+  ['p4', 11.6, 15.0, 'xxl', 390, 'AIGE•', 0, 1],
+  ['p4s', 12.4, 15.0, 's', 680, '清华大中小学人工智能通识教育体系', 0],
+  ['p5e', 15.6, 23.4, 's', 150, 'Y_形结构_·_通识主干', 0],
+  ['p5', 15.8, 23.4, 'm', 200, 'AI_通识教育 *贯通大中小学。', 0.2],
+  ['p6a', 24.0, 25.2, 'xxl', 400, '开放•', 0, 1],
+  ['p6b', 25.2, 26.4, 'xxl', 400, '免费•', 0, 1],
+  ['p6c', 26.4, 27.8, 'xl', 430, '*人人可用•', 0, 1],
+  ['r1', 28.2, 28.8, 'l', 470, '课件•', 0, 1],
+  ['r2', 28.8, 29.4, 'l', 470, '教案•', 0, 1],
+  ['r3', 29.4, 30.0, 'l', 470, '实践手册•', 0, 1],
+  ['r4', 30.0, 30.6, 'l', 470, '微视频•', 0, 1],
+  ['r5', 30.6, 31.4, 'l', 470, '学案•', 0, 1],
+  ['rs', 28.2, 31.4, 's', 700, '公益开源_·_免费开放，自由复用_·_中英文双语', 0],
+  ['p8e', 31.8, 34.8, 's', 300, '共同建设', 0],
+  ['p8', 31.9, 34.8, 'xxl', 360, '*#200', 0],
+  ['p8s', 32.4, 34.8, 'm', 650, '位教师参与课程资源建设•', 0],
+  ['p9e', 35.2, 38.3, 's', 300, '共同探索', 0],
+  ['p9', 35.3, 38.3, 'xxl', 360, '*#300', 0],
+  ['p9s', 35.8, 38.3, 'm', 650, '家实践单位推动课程落地•', 0],
+  ['p10', 38.8, 42.2, 'l', 110, '*#1000', 0],
+  ['p10s', 39.2, 42.2, 's', 250, '所乡村小学覆盖', 0],
+  ['p11', 42.4, 45.2, 'l', 110, '*#5万', 0],
+  ['p11s', 42.8, 45.2, 's', 250, '乡村地区受益学生', 0],
+  ['p12e', 45.6, 50.0, 's', 110, '已完成全球英文版权输出', 0],
+  ['p12', 45.8, 50.0, 'm', 160, '走向 *世界•', 0.2],
+  ['p13a', 50.4, 52.2, 'l', 470, '不只是 会用_AI•', 0.2],
+  ['p13b', 52.2, 54.1, 'l', 470, '*更要 独立思考•', 0.2],
+  ['e1', 54.5, 61, 'xxl', 210, 'AIGE•', 0, 1],
+  ['e2', 55.3, 61, 'm', 520, '为每一个人， 培养认知自治能力。', 0.25],
+  ['e3', 56.1, 61, 'm', 615, '*携手共建。', 0],
+  ['e4', 56.8, 61, '', 790, '<span class="pill">thuaige.org</span>', 0],
+  ['e5', 57.3, 61, 'xs', 975, '清华大学计算机系__·__清华大学出版社__·__清华附中__·__清华附小', 0],
+];
+const words = [];   // {el, t0, t1, fast}
+const counters = [];
+const slots = {};
+for (const [id, t0, t1, cls, top, text, stagger, fast] of PHRASES) {
+  const p = document.createElement('div'); p.className = 'p ' + cls; p.id = id; p.style.top = top + 'px';
+  if (text.startsWith('<')) { const w = document.createElement('span'); w.className = 'w'; w.innerHTML = text; p.appendChild(w); words.push({ el: w, t0, t1, fast }); }
+  else text.split(' ').forEach((tok, i) => {
+    const w = document.createElement('span'); w.className = 'w';
+    let s = tok, g = false; if (s.startsWith('*')) { g = true; s = s.slice(1); }
+    const hasSlot = s.endsWith('•'); if (hasSlot) s = s.slice(0, -1);
+    const inner = document.createElement('span'); if (g) inner.className = 'g';
+    if (s.startsWith('#')) { const m = s.slice(1).match(/^(\d+)(.*)$/); counters.push({ el: inner, n: +m[1], unit: m[2], t0 }); inner.textContent = '0+'; inner.classList.add('num'); }
+    else inner.textContent = s.replace(/_/g, ' ');
+    w.appendChild(inner);
+    if (hasSlot) { const sl = document.createElement('i'); sl.className = 'slot'; w.appendChild(sl); slots[id] = sl; }
+    p.appendChild(w); words.push({ el: w, t0: t0 + i * stagger, t1, fast });
+  });
+  $('text').appendChild(p);
+}
+
+// ---------- three ----------
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor(0xffffff, 0);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+// 1 world unit = 1 px, origin at the stage centre
+const camera = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, -3000, 3000);
+camera.position.z = 1000;
+scene.add(new THREE.HemisphereLight(0xffffff, 0xdfe6f2, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-0.6, 0.9, 1); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfd8ff, 0.8); rim.position.set(0.8, -0.4, 0.6); scene.add(rim);
+
+const BLUE = new THREE.Color('#0071e3');
+// flat dot filled with the same blue-to-purple gradient as the headline text
+const gradCv = document.createElement('canvas'); gradCv.width = gradCv.height = 256;
+{ const g = gradCv.getContext('2d'); const gr = g.createLinearGradient(0, 256, 256, 0); gr.addColorStop(0, '#0071e3'); gr.addColorStop(0.55, '#5e5ce6'); gr.addColorStop(1, '#af52de'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
+const gradTex = new THREE.CanvasTexture(gradCv); gradTex.colorSpace = THREE.SRGBColorSpace;
+const heroMat = new THREE.MeshBasicMaterial({ map: gradTex, toneMapped: false });
+const dotGeo = new THREE.CircleGeometry(1, 128);
+const hero = new THREE.Mesh(dotGeo, heroMat); scene.add(hero);
+const hero2 = new THREE.Mesh(dotGeo, heroMat); scene.add(hero2);
+
+
+// 1,000 dots: one per rural primary school
+const M = 1000;
+const inst = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 32), new THREE.MeshBasicMaterial({ toneMapped: false }), M);
+inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+const colors = new Float32Array(M * 3); inst.instanceColor = new THREE.InstancedBufferAttribute(colors, 3);
+scene.add(inst);
+const GRID = [], GLOBE = [], LAND = [];
+const cols = 50, rows = 20, sp = 30;
+for (let i = 0; i < M; i++) {
+  const c = i % cols, r = Math.floor(i / cols);
+  GRID.push([(c - (cols - 1) / 2) * sp, -130 - (r - (rows - 1) / 2) * sp, 0]);
+  const y = 1 - (i + 0.5) / M * 2, rad = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
+  GLOBE.push([Math.cos(th) * rad, y, Math.sin(th) * rad]);
+  const x = Math.cos(th) * rad * 2, z = Math.sin(th) * rad * 2, yy = y * 2;
+  LAND.push(Math.sin(x * 1.7 + 0.3) * Math.cos(yy * 2.1 - 1.1) + Math.sin(z * 1.9 + yy * 0.8) * 0.8 + Math.cos(x * 3.1 - z * 2.3) * 0.35 > 0.25);
+}
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const PAL = ['#0071e3', '#5e5ce6', '#af52de', '#ff375f'].map(c => new THREE.Color(c));
+const GRAY = new THREE.Color('#d2d2d7'), LIGHT = new THREE.Color('#eef0f4');
+const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
+
+// ---------- the hero's path: [arrival time, slot phrase id | {x,y,r} | null(hidden)] ----------
+const STOPS = [[340, 620], [700, 620], [1060, 620], [1400, 620]];
+const HERO = [
+  [0.0, { x: 960, y: -60, r: 26 }],
+  [1.0, { x: 960, y: 540, r: 26 }],
+  [2.4, 'p1'], [4.3, 'p1'], [5.0, { x: 960, y: 700, r: 20 }], [7.7, { x: 960, y: 700, r: 20 }],
+  [8.5, 'p3'], [10.7, 'p3'], [11.7, 'p4'], [15.0, 'p4'],
+  [16.4, { x: 340, y: 620, r: 18 }], [17.6, { x: 340, y: 620, r: 18 }], [18.4, { x: 700, y: 620, r: 18 }], [19.2, { x: 700, y: 620, r: 18 }],
+  [20.0, { x: 1060, y: 620, r: 18 }], [20.8, { x: 1060, y: 620, r: 18 }], [21.5, { x: 1340, y: 620, r: 18 }], [21.8, { x: 1340, y: 620, r: 18 }],
+  [22.5, { x: 1460, y: 470, r: 18 }], [23.4, { x: 1460, y: 470, r: 18 }],
+  [24.1, 'p6a'], [25.2, 'p6a'], [25.35, 'p6b'], [26.4, 'p6b'], [26.55, 'p6c'], [27.8, 'p6c'],
+  [28.3, 'r1'], [28.8, 'r1'], [28.95, 'r2'], [29.4, 'r2'], [29.55, 'r3'], [30.0, 'r3'], [30.15, 'r4'], [30.6, 'r4'], [30.75, 'r5'], [31.4, 'r5'],
+  [32.6, 'p8s'], [34.8, 'p8s'], [36.0, 'p9s'], [38.3, 'p9s'],
+  [38.9, { x: 960, y: 670, r: 14 }], [39.0, null],
+  [45.9, null], [46.6, 'p12'], [50.0, 'p12'],
+  [50.7, 'p13a'], [52.2, 'p13a'], [52.5, 'p13b'], [54.1, 'p13b'], [54.6, 'e1'], [61, 'e1'],
+];
+function slotPos(id) {
+  const el = slots[id], st = $('stage').getBoundingClientRect(), k = st.width / W, r = el.getBoundingClientRect();
+  return { x: (r.left - st.left) / k + r.width / k / 2, y: (r.top - st.top) / k + r.height / k * 0.3, r: r.width / k * 0.4 };
+}
+const resolve = v => v === null ? null : typeof v === 'string' ? slotPos(v) : v;
+function heroAt(t) {
+  let i = 0; while (i < HERO.length - 1 && t >= HERO[i + 1][0]) i++;
+  if (i === HERO.length - 1) return resolve(HERO[i][1]);
+  const [ta, a0] = HERO[i], [tb, b0] = HERO[i + 1];
+  const a = resolve(a0), b = resolve(b0);
+  if (!a && !b) return null;
+  if (!a) return { ...b, r: b.r * easeOutBack(prog(t, ta, tb)) };
+  if (!b) return { ...a, r: a.r * (1 - smooth(prog(t, ta, tb))) };
+  const k = easeInOut(prog(t, ta, tb));
+  const hop = Math.sin(Math.PI * k) * Math.min(160, Math.hypot(b.x - a.x, b.y - a.y) * 0.35);
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) - hop, r: lerp(a.r, b.r, k) };
+}
+
+// ---------- frame ----------
+window.renderFrame = function (t) {
+  // words
+  for (const w of words) {
+    const fin = w.fast ? 0.32 : 0.7, fout = w.fast ? 0.12 : 0.4;
+    const a = easeOutExpo(prog(t, w.t0, w.t0 + fin)), b = smooth(prog(t, w.t1 - fout, w.t1));
+    const o = a * (1 - b);
+    w.el.style.opacity = o.toFixed(4);
+    w.el.style.filter = (1 - a) * 10 + b * 6 > 0.05 ? `blur(${((1 - a) * 10 + b * 6).toFixed(2)}px)` : 'none';
+    w.el.style.transform = w.fast ? `scale(${(0.92 + 0.08 * a + 0.02 * b).toFixed(4)})` : `translateY(${((1 - a) * 40 - b * 10).toFixed(2)}px)`;
+  }
+  for (const c of counters) c.el.textContent = Math.round(c.n * easeOutExpo(prog(t, c.t0, c.t0 + 1.6))).toString() + (c.unit ? ' ' + c.unit : '') + '+';
+
+  // learning path
+  const pathIn = t => smooth(prog(t, 15.9, 17.3)), pathOut = smooth(prog(t, 23.0, 23.5));
+  const tr = $('trunk'), aA = $('armA'), aB = $('armB');
+  const lenT = 1040, lenA = tr.ownerSVGElement ? aA.getTotalLength() : 300;
+  tr.style.strokeDasharray = lenT; tr.style.strokeDashoffset = lenT * (1 - pathIn(t));
+  const armK = smooth(prog(t, 21.2, 22.2));
+  for (const a of [aA, aB]) { a.style.strokeDasharray = lenA; a.style.strokeDashoffset = lenA * (1 - armK); }
+  $('path').style.opacity = (1 - pathOut).toFixed(3);
+  [16.4, 18.4, 20.0, 22.5, 22.7].forEach((t0, i) => { const el = $('st' + i), a = easeOutExpo(prog(t, t0, t0 + 0.6)) * (1 - pathOut); el.style.opacity = a.toFixed(3); el.style.filter = `blur(${((1 - a) * 6).toFixed(2)}px)`; });
+
+  // hero dot
+  const h = heroAt(t);
+  if (h && h.r > 0.01) {
+    hero.visible = true;
+    hero.position.set(h.x - W / 2, H / 2 - h.y, 50); hero.scale.setScalar(h.r);
+  } else { hero.visible = false; }
+  // the second dot branches off at the fork towards "CS & AI majors"
+  const split = prog(t, 21.8, 22.5);
+  hero2.visible = t > 21.8 && t < 23.6;
+  if (hero2.visible) { const k = easeInOut(split), y = lerp(620, 770, k), x = lerp(1340, 1460, k), r = 18 * (1 - smooth(prog(t, 23.0, 23.5))); hero2.position.set(x - W / 2, H / 2 - y, 50); hero2.scale.setScalar(Math.max(0.01, r)); }
+
+  // 1,000 dots: burst from the hero into a grid, ripple, then fold into a globe and return to one dot
+  const origin = [0, H / 2 - 670, 0];
+  const gridIn = t => prog(t, 38.9, 40.4);
+  const toGlobe = easeInOut(prog(t, 45.4, 47.2)), backIn = prog(t, 49.6, 50.6);
+  const gAng = t * 0.35;
+  inst.visible = t > 38.85 && t < 50.8;
+  if (inst.visible) {
+    for (let i = 0; i < M; i++) {
+      const rr = rnd(i), c = i % cols, r = Math.floor(i / cols);
+      const kIn = easeOutExpo(prog(t, 38.9 + rr * 0.6, 38.9 + rr * 0.6 + 1.1));
+      const g = GRID[i];
+      let x = lerp(origin[0], g[0], kIn), y = lerp(origin[1], g[1], kIn), z = 0;
+      // ripple on "50,000+ students"
+      const wave = Math.sin((c * 0.35 + r * 0.25) - (t - 42.4) * 5) * smooth(prog(t, 42.4, 43.0)) * (1 - toGlobe);
+      let s = 7 * (1 + 0.35 * wave);
+      // globe
+      const q = GLOBE[i], ca = Math.cos(gAng), sa = Math.sin(gAng), tilt = 0.35;
+      let gx = q[0] * ca + q[2] * sa, gz = -q[0] * sa + q[2] * ca, gy = q[1];
+      const gy2 = gy * Math.cos(tilt) - gz * Math.sin(tilt), gz2 = gy * Math.sin(tilt) + gz * Math.cos(tilt);
+      const R0 = 300, gpx = gx * R0, gpy = gy2 * R0 - 110, gpz = gz2 * R0;
+      const kg = easeInOut(prog(t, 45.4 + rr * 0.5, 45.4 + rr * 0.5 + 1.3));
+      x = lerp(x, gpx, kg); y = lerp(y, gpy, kg); z = lerp(z, gpz, kg);
+      s = lerp(s, LAND[i] ? 7 : 4.5, kg);
+      // collapse back into the hero's next slot
+      const kb = easeInOut(prog(t, 49.6 + rr * 0.4, 49.6 + rr * 0.4 + 0.6));
+      const target = slotPos('p12');
+      x = lerp(x, target.x - W / 2, kb); y = lerp(y, H / 2 - target.y, kb); z = lerp(z, 0, kb); s *= 1 - kb * 0.9;
+      dummy.position.set(x, y, z); dummy.scale.setScalar(s * smooth(prog(t, 38.85, 39.0))); dummy.updateMatrix(); inst.setMatrixAt(i, dummy.matrix);
+      // colour: grey grid, then a blue wave sweeps in; gradient ripple; land vs ocean on the globe
+      const lit = smooth(prog(t, 39.6 + c * 0.025 + r * 0.01, 39.9 + c * 0.025 + r * 0.01));
+      tmpC.copy(GRAY).lerp(BLUE, lit);
+      if (t > 42.4) { const pi = ((c + r) / (cols + rows)) * 3; const pc = PAL[Math.min(2, Math.floor(pi))].clone().lerp(PAL[Math.min(3, Math.floor(pi) + 1)], pi % 1); tmpC.lerp(pc, smooth(prog(t, 42.4 + c * 0.015, 43.2 + c * 0.015))); }
+      if (kg > 0) { const gc = LAND[i] ? BLUE : LIGHT; const depth = clamp(0.5 + gz2 * 0.5); const shade = gc.clone().lerp(new THREE.Color('#ffffff'), (1 - depth) * 0.55); tmpC.lerp(shade, kg); }
+      colors[i * 3] = tmpC.r; colors[i * 3 + 1] = tmpC.g; colors[i * 3 + 2] = tmpC.b;
+    }
+    inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
+  }
+
+  $('stage').style.opacity = (1 - smooth(prog(t, 59.3, 60))).toFixed(4);
+  renderer.render(scene, camera);
+};
+
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`; }
+if (location.search.includes('play')) {
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = () => { window.renderFrame(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  loop();
+} else window.renderFrame(0);
+// make sure every CJK glyph subset is loaded before the first frame is captured
+Promise.all(['500', '700', '900'].map(w => document.fonts.load(`${w} 80px "Noto Sans SC"`, $('text').textContent + $('stage').textContent))).then(() => document.fonts.ready).then(() => { window.__ready = true; });
+</script>
+</body>
+</html>

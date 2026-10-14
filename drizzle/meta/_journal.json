@@ -15,6 +15,13 @@
       "when": 1791943577175,
       "tag": "0001_secret_whiplash",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1791944289050,
+      "tag": "0002_chunky_daredevil",
+      "breakpoints": true
     }
   ]
 }

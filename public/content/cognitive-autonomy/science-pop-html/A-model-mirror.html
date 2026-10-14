@@ -1,0 +1,440 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="vendor/noto-sc/500.css"><link rel="stylesheet" href="vendor/noto-sc/700.css"><link rel="stylesheet" href="vendor/noto-sc/900.css">
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1c1c1c}svg{display:block;width:100vw;height:100vh;font-family:'Noto Sans SC',sans-serif}</style></head><body>
+<audio id="au" src="audio/A-model-mirror.mp3" preload="auto"></audio><div id="hint" style="position:fixed;right:24px;top:20px;font:500 20px 'Noto Sans SC',sans-serif;color:#999;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:8px;transition:opacity .3s">点击或按空格播放 / 暂停</div>
+<svg id="s" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+<script>window.TL_INLINE = {
+ "total": 121.528,
+ "scenes": [
+  {
+   "id": "a1",
+   "start": 0.8,
+   "end": 8.835,
+   "chunks": [
+    {
+     "text": "给你十几个点",
+     "start": 0.8,
+     "end": 2.018
+    },
+    {
+     "text": "蓝色是一类，黄色是另一类",
+     "start": 2.238,
+     "end": 4.646
+    },
+    {
+     "text": "现在来了一个新的灰点，它应该是什么颜色？",
+     "start": 4.866,
+     "end": 8.385
+    }
+   ]
+  },
+  {
+   "id": "a2",
+   "start": 8.835,
+   "end": 17.096,
+   "chunks": [
+    {
+     "text": "你大概会看它离谁更近",
+     "start": 8.835,
+     "end": 10.848
+    },
+    {
+     "text": "你刚刚完成了一次归纳：",
+     "start": 11.068,
+     "end": 12.856
+    },
+    {
+     "text": "从有限的材料中，形成一个可以检验的理解",
+     "start": 13.076,
+     "end": 16.646
+    }
+   ]
+  },
+  {
+   "id": "a3",
+   "start": 17.096,
+   "end": 25.781,
+   "chunks": [
+    {
+     "text": "机器学习做的是同一件事",
+     "start": 17.096,
+     "end": 19.225
+    },
+    {
+     "text": "它画出一条线，把两类分开",
+     "start": 19.445,
+     "end": 21.942
+    },
+    {
+     "text": "这条线，就是模型从样本里学到的规律",
+     "start": 22.162,
+     "end": 25.331
+    }
+   ]
+  },
+  {
+   "id": "a4",
+   "start": 25.781,
+   "end": 34.213,
+   "chunks": [
+    {
+     "text": "新的点不断进来，这条线大体都分对了",
+     "start": 25.781,
+     "end": 29.051
+    },
+    {
+     "text": "这一步叫泛化：",
+     "start": 29.271,
+     "end": 30.537
+    },
+    {
+     "text": "把已有的理解，迁移到没见过的情境",
+     "start": 30.757,
+     "end": 33.763
+    }
+   ]
+  },
+  {
+   "id": "a5",
+   "start": 34.213,
+   "end": 43.039,
+   "chunks": [
+    {
+     "text": "现在把镜头拉远",
+     "start": 34.213,
+     "end": 35.772
+    },
+    {
+     "text": "所有训练样本，原来都挤在这一小块区域",
+     "start": 35.992,
+     "end": 39.289
+    },
+    {
+     "text": "远处还有一群点，模型从来没见过",
+     "start": 39.509,
+     "end": 42.589
+    }
+   ]
+  },
+  {
+   "id": "a6",
+   "start": 43.039,
+   "end": 50.456,
+   "chunks": [
+    {
+     "text": "这条线照样延伸过去，照样给出答案，而且相当自信",
+     "start": 43.039,
+     "end": 47.584
+    },
+    {
+     "text": "可是在这里，它错了一半",
+     "start": 47.804,
+     "end": 50.006
+    }
+   ]
+  },
+  {
+   "id": "a7",
+   "start": 50.456,
+   "end": 57.02,
+   "chunks": [
+    {
+     "text": "模型不知道自己的边界在哪里",
+     "start": 50.456,
+     "end": 52.912
+    },
+    {
+     "text": "它学到的规律，只在样本覆盖的范围内成立",
+     "start": 53.132,
+     "end": 56.57
+    }
+   ]
+  },
+  {
+   "id": "a8",
+   "start": 57.02,
+   "end": 67.147,
+   "chunks": [
+    {
+     "text": "把模型说自己有多确定，和它实际有多准，画在同一张图上",
+     "start": 57.02,
+     "end": 62.067
+    },
+    {
+     "text": "理想情况是一条对角线：说九成把握，就该对九成",
+     "start": 62.287,
+     "end": 66.697
+    }
+   ]
+  },
+  {
+   "id": "a9",
+   "start": 67.147,
+   "end": 74.764,
+   "chunks": [
+    {
+     "text": "现代神经网络的曲线，常常落在对角线下面：",
+     "start": 67.147,
+     "end": 70.928
+    },
+    {
+     "text": "准确率和置信度之间，并无天然一致",
+     "start": 71.148,
+     "end": 74.314
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "start": 74.764,
+   "end": 85.288,
+   "chunks": [
+    {
+     "text": "这张图，也可以画给人",
+     "start": 74.764,
+     "end": 76.81
+    },
+    {
+     "text": "研究发现，人对自己判断的信心，也并不总与准确性一致",
+     "start": 77.03,
+     "end": 81.662
+    },
+    {
+     "text": "人和模型，都可能表现出过度自信",
+     "start": 81.882,
+     "end": 84.838
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "start": 85.288,
+   "end": 97.223,
+   "chunks": [
+    {
+     "text": "所以，人工智能给了我们一面镜子",
+     "start": 85.288,
+     "end": 87.985
+    },
+    {
+     "text": "样本、表示、目标、模型、证据、反馈、边界，",
+     "start": 88.205,
+     "end": 91.27
+    },
+    {
+     "text": "这些隐含的认知问题，变成了可以观察、比较和讨论的系统环节",
+     "start": 91.49,
+     "end": 96.773
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "start": 97.223,
+   "end": 103.705,
+   "chunks": [
+    {
+     "text": "归纳产生假设，泛化检验边界，",
+     "start": 97.223,
+     "end": 100.034
+    },
+    {
+     "text": "判断做出选择，自醒校正全过程",
+     "start": 100.254,
+     "end": 103.255
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "start": 103.705,
+   "end": 116.028,
+   "chunks": [
+    {
+     "text": "这就是认知自治：",
+     "start": 103.705,
+     "end": 105.139
+    },
+    {
+     "text": "在复杂的认知环境中，主动调节自己的信念、证据、信任、边界和责任",
+     "start": 105.359,
+     "end": 110.85
+    },
+    {
+     "text": "学习人工智能，也可以用来反观人的认知",
+     "start": 111.07,
+     "end": 114.378
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "start": 116.028,
+   "end": 121.528,
+   "chunks": []
+  }
+ ]
+};</script>
+<script src="sp.js"></script>
+<script id="film">
+const BG = '#1c1c1c', BLUE = '#58C4DD', YEL = '#FFD95A', RED = '#FC6255', GREY = '#888', WH = '#ece9e2';
+// ---- world: two classes split by a slanted line through the origin ----
+const D = [0.966, -0.258], N = [0.258, 0.966];               // line direction, normal (blue: f<0, yellow: f>0)
+const f = (x, y) => x * N[0] + y * N[1];
+srand(5);
+const TRAIN = [];
+while (TRAIN.length < 28) {
+  const blue = TRAIN.length % 2 == 0, c = blue ? [-40, -150] : [40, 150];
+  const x = c[0] + gauss() * 95, y = c[1] + gauss() * 55, v = f(x, y);
+  if ((blue ? -v : v) > 35 && Math.hypot(x, y) < 300) TRAIN.push({ x, y, blue, k: TRAIN.length });
+}
+const Q = { x: -150, y: -20 };
+const NEAR = TRAIN.slice().sort((a, b) => Math.hypot(a.x - Q.x, a.y - Q.y) - Math.hypot(b.x - Q.x, b.y - Q.y)).slice(0, 3);
+srand(9);
+const NEW = []; while (NEW.length < 10) { const x = (rnd() - .5) * 520, y = (rnd() - .5) * 460, v = f(x, y); if (Math.abs(v) > 25 && Math.hypot(x, y) < 290) NEW.push({ x, y, blue: v < 0, k: NEW.length }); }
+const FC = [1449, -387]; srand(21);
+const FAR = []; while (FAR.length < 40) { const x = FC[0] + gauss() * 240, y = FC[1] + gauss() * 200; if (Math.abs(x - FC[0]) > 30 && Math.abs(f(x, y) - f(FC[0], FC[1])) > 15) FAR.push({ x, y, truth: x < FC[0], pred: f(x, y) < 0, k: FAR.length }); }
+
+function cam(t) {
+  const u = P(t, cue('a5', 0) + .3, 2.6);
+  return { s: lerp(1, .42, u), cx: lerp(0, 720, u), cy: lerp(0, -190, u) };
+}
+const heading = (t, s, a, b, col) => op(Math.min(P(t, a, .5), 1 - P(t, b, .5)), T(960, 120, s, 54, col, 'text-anchor="middle" font-weight="900" letter-spacing="6"'));
+const dot = (x, y, r, col, extra = '') => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" ${extra}/>`;
+
+function world(t) {
+  const C = cam(t), sx = x => 960 + (x - C.cx) * C.s, sy = y => 470 + (y - C.cy) * C.s, R = 15 * Math.sqrt(C.s) ;
+  let o = '';
+  const a1 = cue('a1', 0), a1b = cue('a1', 1), a1c = cue('a1', 2);
+  // half-plane tint after the model learns the line
+  const tint = P(t, cue('a3', 2), 1) * (1 - P(t, cue('a5', 0), 1));
+  if (tint > 0) { const L = 3000, p = [D[0] * L, D[1] * L];
+    o += op(tint * .09, `<polygon points="${sx(-p[0])},${sy(-p[1])} ${sx(p[0])},${sy(p[1])} ${sx(p[0] - N[0] * L)},${sy(p[1] - N[1] * L)} ${sx(-p[0] - N[0] * L)},${sy(-p[1] - N[1] * L)}" fill="${BLUE}"/>`);
+    o += op(tint * .09, `<polygon points="${sx(-p[0])},${sy(-p[1])} ${sx(p[0])},${sy(p[1])} ${sx(p[0] + N[0] * L)},${sy(p[1] + N[1] * L)} ${sx(-p[0] + N[0] * L)},${sy(-p[1] + N[1] * L)}" fill="${YEL}"/>`); }
+  // competence boundary
+  const bnd = P(t, cue('a5', 1), .8);
+  if (bnd > 0) { const pulse = t > cue('a7', 0) && t < SC.a7.end ? 1 + .04 * Math.sin((t - cue('a7', 0)) * 5) : 1;
+    const hot = P(t, cue('a7', 0), .5);
+    o += `<circle cx="${sx(0)}" cy="${sy(0)}" r="${330 * C.s * pulse}" fill="none" stroke="${hot > 0 ? YEL : '#aaa'}" stroke-opacity="${.5 + .5 * hot}" stroke-width="${3 + 2 * hot}" stroke-dasharray="${2 * Math.PI * 330 * C.s * bnd} 4000" transform="rotate(-90 ${sx(0)} ${sy(0)})"/>`;
+    o += op(bnd, T(sx(0), sy(0) + 330 * C.s + 48, '训练样本覆盖的范围', 30, hot > 0 ? YEL : '#aaa', 'text-anchor="middle"')); }
+  // the learned line (draws in a3, extends in a6)
+  const ln = P(t, cue('a3', 1), 1.2), ext = P(t, cue('a6', 0), 2.2);
+  if (ln > 0) { const L0 = 420 * ln, L1 = lerp(420, 2050, ext) * ln;
+    o += `<line x1="${sx(-D[0] * L0)}" y1="${sy(-D[1] * L0)}" x2="${sx(D[0] * L1)}" y2="${sy(D[1] * L1)}" stroke="${WH}" stroke-width="4" stroke-linecap="round"/>`; }
+  // training points
+  for (const p of TRAIN) { const a = p.blue ? a1 + .3 + p.k * .05 : a1b + p.k * .04, u = eo((t - a) / .35);
+    if (u > 0) o += dot(sx(p.x), sy(p.y), R * u, p.blue ? BLUE : YEL); }
+  // query point and nearest neighbours
+  const qa = P(t, a1c, .5), nn = P(t, cue('a2', 0), .6), col = P(t, cue('a2', 1), .6);
+  if (qa > 0) {
+    for (const p of NEAR) o += op(nn * (1 - P(t, cue('a3', 0), .6)), `<line x1="${sx(Q.x)}" y1="${sy(Q.y)}" x2="${sx(lerp(Q.x, p.x, nn))}" y2="${sy(lerp(Q.y, p.y, nn))}" stroke="${WH}" stroke-width="2.5" stroke-dasharray="7 7"/>`);
+    const qc = col > 0 ? BLUE : '#9a9a9a';
+    o += op(qa * (1 - col) * .8, `<circle cx="${sx(Q.x)}" cy="${sy(Q.y)}" r="${R * 2.1}" fill="none" stroke="${WH}" stroke-width="2"/>` + T(sx(Q.x), sy(Q.y) - R * 2.6, '?', 40, WH, 'text-anchor="middle" font-weight="700"'));
+    o += dot(sx(Q.x), sy(Q.y), R * eo(qa) * (1 + .25 * (1 - col)), col > 0 ? `color-mix(in srgb, ${BLUE} ${col * 100}%, #9a9a9a)` : qc, `stroke="${WH}" stroke-width="${3 * (1 - col)}"`);
+  }
+  // new points (generalization)
+  for (const p of NEW) { const a = cue('a4', 0) + .2 + p.k * .32, u = eo((t - a) / .35);
+    if (u > 0) { o += dot(sx(p.x), sy(p.y), R * u, p.blue ? BLUE : YEL);
+      const ck = op(P(t, a + .25, .3) * (1 - P(t, cue('a5', 0), .5)), T(sx(p.x) + 16, sy(p.y) - 14, '✓', 28, '#83C167', 'font-weight="700"')); o += ck; } }
+  // far cluster
+  const fa = cue('a5', 2), pr = cue('a6', 0) + 1.6, tr = cue('a6', 1);
+  for (const p of FAR) { const u = eo((t - fa - p.k * .03) / .4); if (u <= 0) continue;
+    const predU = P(t, pr + p.k * .02, .4), truU = P(t, tr + p.k * .02, .4);
+    let c = '#9a9a9a'; if (predU > 0) c = p.pred ? BLUE : YEL; if (truU > 0) c = p.truth ? BLUE : YEL;
+    o += dot(sx(p.x), sy(p.y), R * u, c);
+    if (truU > 0 && p.truth != p.pred) o += op(truU, `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${R * 1.9}" fill="none" stroke="${RED}" stroke-width="3"/>`);
+  }
+  const tb = P(t, tr, .8); if (tb > 0) o += op(tb, `<line x1="${sx(FC[0])}" y1="${sy(FC[1] - 520 * tb)}" x2="${sx(FC[0])}" y2="${sy(FC[1] + 520 * tb)}" stroke="${RED}" stroke-width="3" stroke-dasharray="12 10"/>` + T(sx(FC[0]) + 14, sy(FC[1] - 470), '真实的分界', 28, RED));
+  if (t > fa) o += op(P(t, fa + .4, .5) * (1 - P(t, pr, .4)), T(sx(FC[0]), sy(FC[1]) + 150 * C.s * 3.6, '模型从没见过的点', 30, '#aaa', 'text-anchor="middle"'));
+  const conf = P(t, pr + .4, .5);
+  if (conf > 0) { const bx = sx(FC[0]), by = sy(FC[1]) - 220;
+    o += op(conf, `<rect x="${bx - 150}" y="${by - 48}" width="300" height="76" rx="10" fill="#2a2a2a" stroke="#555" stroke-width="2"/>` + T(bx, by + 2, '置信度 0.98', 32, WH, 'text-anchor="middle"'));
+    o += op(P(t, tr + .9, .5), T(bx, sy(FC[1]) + 150 * C.s * 3.6, '错了一半', 34, RED, 'text-anchor="middle" font-weight="700"')); }
+  return o;
+}
+
+function plot(t, x0, title, col, curveAt, label, cite, xl, yl) {
+  const W = 540, y0 = 800, ax = P(t, cue('a8', 0), .8), dg = P(t, cue('a8', 1), 1);
+  let o = op(ax, T(x0 + W / 2, 200, title, 44, col, 'text-anchor="middle" font-weight="900"'));
+  o += `<line x1="${x0}" y1="${y0}" x2="${x0 + W * ax}" y2="${y0}" stroke="#ccc" stroke-width="3"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y0 - W * ax}" stroke="#ccc" stroke-width="3"/>`;
+  o += op(ax, T(x0 + W / 2, y0 + 52, xl, 28, '#aaa', 'text-anchor="middle"') + T(x0 - 30, y0 - W / 2, yl, 28, '#aaa', `text-anchor="middle" transform="rotate(-90 ${x0 - 30} ${y0 - W / 2})"`));
+  o += `<line x1="${x0}" y1="${y0}" x2="${x0 + W * dg}" y2="${y0 - W * dg}" stroke="#999" stroke-width="3" stroke-dasharray="10 10"/>`;
+  o += op(P(t, cue('a8', 1) + .8, .5), T(x0 + 18, y0 - W + 6, '理想：说九成把握，就该对九成', 24, '#999'));
+  const cu = P(t, curveAt, 1.4);
+  if (cu > 0) { let d = '', gap = `M${x0} ${y0}`; const n = 40;
+    for (let i = 0; i <= n * cu; i++) { const u = i / n, v = Math.pow(u, 1.8); d += (i ? 'L' : 'M') + (x0 + u * W).toFixed(1) + ' ' + (y0 - v * W).toFixed(1); }
+    for (let i = 0; i <= n; i++) { const u = i / n; gap += `L${x0 + u * W} ${y0 - Math.pow(u, 1.8) * W}`; } gap += `L${x0} ${y0}z`;
+    o += op(P(t, cue('a10', 2), .6) * .22, `<path d="${gap}" fill="${RED}"/>`);
+    o += `<path d="${d}" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`;
+    o += op(P(t, curveAt + 1, .5), T(x0 + W, y0 + 100, cite, 22, '#777', 'text-anchor="end" font-style="italic"'));
+    o += op(P(t, cue('a10', 2), .6), T(x0 + W * .68, y0 - W * .42, '过度自信', 30, RED, 'text-anchor="middle" font-weight="700"')); }
+  return o;
+}
+
+function plots(t) {
+  const sl = P(t, cue('a10', 0), .9), x0 = lerp(690, 300, sl);
+  let o = plot(t, x0, '模型', BLUE, cue('a9', 0), '', 'Guo et al., 2017', '自信程度', '实际准确率');
+  if (sl > 0) o += op(sl, plot(t, 1080, '人', YEL, cue('a10', 1), '', 'Fleming & Dolan, 2012', '自信程度', '实际准确率'));
+  return o;
+}
+
+const WORDS = ['样本', '表示', '目标', '模型', '证据', '反馈', '边界'];
+function mirror(t) {
+  const m = P(t, cue('a11', 0), 1), c1 = SC.a11.chunks[1], flip = P(t, cue('a11', 2), 1.2);
+  let o = `<line x1="960" y1="${560 - 330 * m}" x2="960" y2="${560 + 330 * m}" stroke="#bbb" stroke-width="3"/>`;
+  o += op(m, T(960, 190, '一面镜子', 34, '#aaa', 'text-anchor="middle"'));
+  WORDS.forEach((w, i) => { const a = c1.start + (c1.end - c1.start) * i / 7, u = P(t, a, .4); if (u <= 0) return;
+    const y = 280 + i * 76, col = i % 2 ? YEL : BLUE;
+    o += op(u * (1 - .55 * flip), T(860, y, w, 46, col, 'text-anchor="end" font-weight="700"'));
+    const sc = lerp(-1, 1, flip), a2 = lerp(.28, 1, flip);
+    o += op(u * a2, `<g transform="translate(1060 0) scale(${sc.toFixed(3)} 1)">${T(0, y, w, 46, col, `text-anchor="${'start'}" font-weight="700"`)}</g>`);
+  });
+  o += op(flip, T(1340, 560, '可以观察', 30, WH) + T(1340, 606, '可以比较', 30, WH) + T(1340, 652, '可以讨论', 30, WH));
+  return o;
+}
+
+const CAP = [['归纳', '产生假设'], ['泛化', '检验边界'], ['判断', '做出选择'], ['自醒', '校正全过程']];
+function loop(t) {
+  const out = P(t, cue('a13', 0), 1), C = [960, lerp(470, 440, out)], r = lerp(250, 120, out), sc = lerp(1, .45, out);
+  const at = i => i < 2 ? cue('a12', 0) + i * 1.3 : cue('a12', 1) + (i - 2) * 1.3, ang = i => -Math.PI / 2 + i * Math.PI / 2;
+  let o = `<defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#999"/></marker></defs>`;
+  for (let i = 0; i < 4; i++) { const u = P(t, at((i + 1) % 4 == 0 ? 3 : i + 1) + .3, .7) * (i == 3 ? P(t, at(3) + 1, .7) : 1); if (u <= 0) continue;
+    const a1 = ang(i) + .34, a2 = lerp(a1, ang(i + 1) - .34, u);
+    o += `<path d="M${C[0] + r * Math.cos(a1)} ${C[1] + r * Math.sin(a1)} A${r} ${r} 0 0 1 ${C[0] + r * Math.cos(a2)} ${C[1] + r * Math.sin(a2)}" fill="none" stroke="#999" stroke-width="4" ${u > .95 ? 'marker-end="url(#ar)"' : ''}/>`; }
+  CAP.forEach((n, i) => { const u = eo((t - at(i)) / .5); if (u <= 0) return; const x = C[0] + r * Math.cos(ang(i)), y = C[1] + r * Math.sin(ang(i)), col = i % 2 ? YEL : BLUE;
+    o += `<g transform="translate(${x} ${y}) scale(${(u * sc).toFixed(3)})"><circle r="82" fill="${BG}" stroke="${col}" stroke-width="5"/>${T(0, 6, n[0], 42, col, 'text-anchor="middle" font-weight="900"')}${T(0, 44, n[1], 22, '#aaa', 'text-anchor="middle"')}</g>`; });
+  const run = t - (at(3) + 1.2); if (run > 0) { const a = -Math.PI / 2 + run * 1.6; o += op(P(t, at(3) + 1.2, .5) * (1 - out), dot(C[0] + r * Math.cos(a), C[1] + r * Math.sin(a), 9, WH)); }
+  return o;
+}
+
+function finale(t) {
+  const a = cue('a13', 0), c1 = SC.a13.chunks[1];
+  let o = op(P(t, a + .4, .8), T(960, 690, '认知自治', 110, WH, 'text-anchor="middle" font-weight="900" letter-spacing="10"'));
+  const W5 = ['信念', '证据', '信任', '边界', '责任'];
+  W5.forEach((w, i) => { const u = P(t, c1.start + (c1.end - c1.start) * (.25 + i * .14), .4);
+    o += op(u, T(960 + (i - 2) * 190, 820 - 12 * (1 - u), w, 44, i % 2 ? YEL : BLUE, 'text-anchor="middle" font-weight="700"')); });
+  return o;
+}
+
+function endcard(t) {
+  const a = SC.end.start, u = k => P(t, a + .2 + k * .35, .7);
+  return op(u(0), T(960, 380, 'AIGE', 130, WH, 'text-anchor="middle" font-weight="900" letter-spacing="8"')) +
+    op(u(1), T(960, 500, '为每一个人，培养认知自治能力', 54, WH, 'text-anchor="middle" font-weight="700"')) +
+    op(u(2), T(960, 580, '携手共建', 54, BLUE, 'text-anchor="middle" font-weight="700"')) +
+    op(u(3), T(960, 700, 'thuaige.org', 36, '#aaa', 'text-anchor="middle"') + T(960, 760, '清华大学计算机系 · 清华大学出版社 · 清华附中 · 清华附小', 26, '#888', 'text-anchor="middle"'));
+}
+
+function film(t) {
+  let o = `<rect width="1920" height="1080" fill="${BG}"/>`;
+  const wv = 1 - P(t, cue('a8', 0) - .5, .6);
+  if (wv > 0) o += op(wv, world(t));
+  o += heading(t, '归纳', cue('a2', 1), cue('a3', 0), YEL) + heading(t, '泛化', cue('a4', 1), cue('a5', 0), BLUE) + heading(t, '边界', cue('a7', 0), cue('a8', 0) - .5, YEL);
+  const pv = Math.min(P(t, cue('a8', 0) - .2, .6), 1 - P(t, cue('a11', 0) - .5, .6)); if (pv > 0) o += op(pv, plots(t));
+  const mv = Math.min(P(t, cue('a11', 0) - .2, .6), 1 - P(t, cue('a12', 0) - .5, .6)); if (mv > 0) o += op(mv, mirror(t));
+  const lv = Math.min(P(t, cue('a12', 0) - .2, .5), 1 - P(t, SC.end.start - .6, .6)); if (lv > 0) o += op(lv, loop(t) + finale(t));
+  if (t > SC.end.start - .2) o += endcard(t);
+  return o;
+}
+const subA = (s, v) => op(v, T(960, 1010, s, 38, WH, 'text-anchor="middle" font-weight="500" stroke="#1c1c1c" stroke-width="10" paint-order="stroke" stroke-linejoin="round"'));
+boot(film, subA, document.getElementById('film').textContent);
+</script></body></html>

@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIGE Promo C (Chinese)</title>
+<link rel="stylesheet" href="../vendor/noto-sc/500.css">
+<link rel="stylesheet" href="../vendor/noto-sc/700.css">
+<link rel="stylesheet" href="../vendor/noto-sc/900.css">
+<!--
+  Concept C, "Building Blocks": open source as something built together, block by block.
+  Soft clay blocks with real shadows on a white floor assemble into the AIGE wordmark, the
+  Y-shaped framework, a community pyramid, a field of 1,000 schools, a globe and four
+  founding pillars. Open with ?play to preview (serve the v2 folder). render.mjs calls window.renderFrame(t).
+-->
+<style>
+  :root { --ink: #1d1d1f; --muted: #6e6e73;
+    --grad: linear-gradient(100deg, #0071e3 0%, #5e5ce6 45%, #af52de 75%, #ff375f 100%); }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #fff; }
+  canvas { position: absolute; inset: 0; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; white-space: nowrap; }
+  .eyebrow { font-size: 30px; font-weight: 500; color: var(--muted); }
+  .h1 { font-size: 104px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+  .h2 { font-size: 76px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+  .sub { font-size: 34px; font-weight: 500; color: var(--muted); line-height: 1.4; }
+  .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .label { position: absolute; opacity: 0; white-space: nowrap; }
+  .label b { display: block; font-size: 29px; font-weight: 650; letter-spacing: -0.015em; }
+  .label span { display: block; font-size: 23px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+  .label.c { text-align: center; transform: translateX(-50%); }
+  .stats { position: absolute; left: 0; right: 0; display: flex; justify-content: center; gap: 110px; }
+  .stat { text-align: center; opacity: 0; }
+  .stat .n { font-size: 96px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+  .stat .c { font-size: 26px; font-weight: 500; color: var(--muted); margin-top: 10px; }
+  .pill { display: inline-block; padding: 12px 30px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 36px; font-weight: 500; }
+  /* Chinese typesetting: neutral tracking for CJK; numbers stay in the Latin display face */
+  .h1, .h2 { letter-spacing: 0; font-weight: 900; }
+  .eyebrow, .sub { letter-spacing: 0.03em; }
+  .stat .n { font-family: 'Inter Display', 'Noto Sans SC', sans-serif; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1920" height="1080"></canvas>
+
+  <div class="t h2" id="a1" style="top:800px">一切，从一块积木开始。</div>
+  <div class="t h2" id="a2" style="top:800px">开放共享，<span class="grad">聚沙成塔。</span></div>
+
+  <div class="t sub" id="b1" style="top:800px; color:#1d1d1f">清华大中小学人工智能通识教育体系</div>
+  <div class="t eyebrow" id="b2" style="top:860px">建设科学、系统、前沿的 AI 知识源头</div>
+
+  <div class="t eyebrow" id="c0" style="top:80px">Y 形结构 · 通识主干</div>
+  <div class="t h2" id="c1" style="top:122px">AI 通识教育，<span class="grad">贯通大中小学。</span></div>
+  <div class="label" id="y0"><b>小学</b><span>兴趣养成</span></div>
+  <div class="label" id="y1"><b>初中</b><span>知识体系构建</span></div>
+  <div class="label" id="y2"><b>高中</b><span>拓展创新</span></div>
+  <div class="label" id="y3" style="text-align:right"><b>大学所有专业</b><span>通向跨学科融合与创新</span></div>
+  <div class="label" id="y4"><b>计算机与人工智能专业</b><span>更清晰的进入路径</span></div>
+
+  <div class="t eyebrow" id="d0" style="top:80px">公益开源</div>
+  <div class="t h2" id="d1" style="top:122px">众人拾柴<span class="grad">火焰高。</span></div>
+  <div class="t sub" id="d2" style="top:850px">课件、教案、实践手册、微视频、学案<br>免费开放，自由复用，中英文双语</div>
+  <div class="t" id="d3" style="top:90px"><div class="stat" style="opacity:1"><div class="n grad" id="n200">0</div><div class="c">教师参与课程资源建设并免费开放</div></div></div>
+
+  <div class="t h1" id="e1" style="top:90px">众行<span class="grad">致远</span></div>
+  <div class="stats" id="es" style="top:820px">
+    <div class="stat" id="s0"><div class="n" id="n300">0</div><div class="c">实践单位共同探索课程落地</div></div>
+    <div class="stat" id="s1"><div class="n" id="n1000">0</div><div class="c">乡村小学覆盖</div></div>
+    <div class="stat" id="s2"><div class="n" id="n50000">0</div><div class="c">乡村地区受益学生</div></div>
+  </div>
+
+  <div class="t eyebrow" id="f0" style="top:80px">已完成全球英文版权输出</div>
+  <div class="t h1" id="f1" style="top:122px">走向<span class="grad">世界</span></div>
+  <div class="t sub" id="f2" style="top:880px">小学、初中、高中均有英文版资源<br>100+ 示范课及科普视频登上国家中小学智慧教育平台首页专栏</div>
+
+  <div class="t eyebrow" id="g0" style="top:110px">联合发起</div>
+  <div class="t h2" id="g1" style="top:152px">四方携手，<span class="grad">贯通各学段。</span></div>
+  <div class="label c" id="q0"><b>清华大学计算机系</b><span>学术牵引</span></div>
+  <div class="label c" id="q1"><b>清华大学出版社</b><span>内容出版与资源转化</span></div>
+  <div class="label c" id="q2"><b>清华附中</b><span>中学课程实验</span></div>
+  <div class="label c" id="q3"><b>清华附小</b><span>小学兴趣启蒙</span></div>
+
+  <div class="t h2" id="h1" style="top:640px">为每一个人，培养认知自治能力</div>
+  <div class="t h2 grad" id="h2" style="top:730px">携手共建</div>
+  <div class="t" id="h3" style="top:880px"><span class="pill">thuaige.org</span></div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
+
+const DURATION = 60, W = 1920, H = 1080;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeInOut = x => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOutExpo = x => { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const easeOutBounce = x => { x = clamp(x); const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const $ = id => document.getElementById(id);
+const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+await document.fonts.load('800 19px "Inter Display"'); // the voxel wordmark is rasterised from this font
+
+// ---------- renderer, studio light, white floor that only shows shadows ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor(0xffffff, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.5, 600);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xe9edf5, 1.9));
+const sun = new THREE.DirectionalLight(0xffffff, 2.0);
+sun.position.set(-30, 60, 40); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 6; sun.shadow.bias = -0.0008;
+Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 200 });
+scene.add(sun);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.1 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- shapes: each is a list of {p:[x,y,z], s:[sx,sy,sz], c:'#hex'} ----------
+const PAL = { blue: '#0071e3', indigo: '#5e5ce6', purple: '#af52de', pink: '#ff375f', orange: '#ff9f0a', green: '#34c759', teal: '#30b0c7', yellow: '#ffcc00', white: '#f5f5f7', gray: '#e3e3e8' };
+const gradAt = k => { const st = [PAL.blue, PAL.indigo, PAL.purple, PAL.pink]; const f = clamp(k) * 3, i = Math.min(2, Math.floor(f)); return new THREE.Color(st[i]).lerp(new THREE.Color(st[i + 1]), f - i); };
+
+function rasterize(draw, w, h) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.strokeStyle = '#000'; draw(g); const d = g.getImageData(0, 0, w, h).data; const px = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 140) px.push([x, y]); return px;
+}
+const SH = {};
+SH.one = [{ p: [0, 1.2, 0], s: [2.4, 2.4, 2.4], c: PAL.blue }];
+{ // the wordmark, two blocks deep
+  const w = 64, h = 20;
+  const px = rasterize(g => { g.font = '800 19px "Inter Display", Inter, sans-serif'; g.textBaseline = 'alphabetic'; const m = g.measureText('AIGE'); g.fillText('AIGE', (w - m.width) / 2, 17); }, w, h);
+  const xs = px.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs), ymax = Math.max(...px.map(p => p[1]));
+  SH.aige = [];
+  for (const z of [0, -1]) for (const [x, y] of px) SH.aige.push({ p: [x - (x0 + x1) / 2, ymax - y + 0.5, z], s: [0.94, 0.94, 0.94], c: '#' + gradAt((x - x0) / (x1 - x0)).getHexString() });
+}
+const Yanchor = {};
+{ // the Y framework: trunk in three tiers, two arms
+  const w = 34, h = 38;
+  const px = rasterize(g => { g.lineWidth = 5; g.lineCap = 'butt'; g.beginPath(); g.moveTo(17, 38); g.lineTo(17, 19); g.lineTo(4, 2); g.moveTo(17, 19); g.lineTo(30, 2); g.stroke(); }, w, h);
+  SH.Y = [];
+  for (const z of [0, -1]) for (const [x, y] of px) {
+    const wy = h - y; let c;
+    if (wy <= 6.5) c = PAL.green; else if (wy <= 12.5) c = PAL.teal; else if (wy <= 19) c = PAL.blue; else c = x < 17 ? PAL.indigo : PAL.pink;
+    SH.Y.push({ p: [x - 17, wy - 0.5, z], s: [0.94, 0.94, 0.94], c });
+  }
+  Object.assign(Yanchor, { y0: [3.5, 3.2, 0], y1: [3.5, 9.5, 0], y2: [3.5, 15.8, 0], y3: [-16, 34.5, 0], y4: [16, 34.5, 0] });
+}
+{ // community pyramid: every block a contribution
+  SH.pyr = [];
+  let lay = 0;
+  for (let n = 11; n >= 1; n -= 2, lay++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const k = hash(SH.pyr.length * 3.1); const cs = [PAL.blue, PAL.indigo, PAL.purple, PAL.pink, PAL.orange, PAL.green, PAL.teal, PAL.white];
+    SH.pyr.push({ p: [i - (n - 1) / 2, lay + 0.5, j - (n - 1) / 2], s: [0.94, 0.94, 0.94], c: cs[Math.floor(k * cs.length)], layer: lay });
+  }
+}
+{ // 1,000 schools
+  SH.field = []; const cols = 40, rows = 25;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const hgt = 0.5 + hash(r * 41 + c) * 1.3;
+    SH.field.push({ p: [(c - (cols - 1) / 2) * 0.95, hgt / 2, (r - (rows - 1) / 2) * 0.95], s: [0.62, hgt, 0.62], c: PAL.gray, col: c, row: r });
+  }
+}
+{ // globe of blocks, coloured land and pale ocean
+  SH.globe = []; const n = 900;
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i + 0.5) / n * 2, rad = Math.sqrt(1 - y * y), th = Math.PI * (3 - Math.sqrt(5)) * i;
+    const v = [Math.cos(th) * rad, y, Math.sin(th) * rad];
+    const x2 = v[0] * 2, y2 = v[1] * 2, z2 = v[2] * 2;
+    const land = Math.sin(x2 * 1.7 + 0.3) * Math.cos(y2 * 2.1 - 1.1) + Math.sin(z2 * 1.9 + y2 * 0.8) * 0.8 + Math.cos(x2 * 3.1 - z2 * 2.3) * 0.35 > 0.25;
+    SH.globe.push({ unit: v, s: land ? [0.78, 0.78, 0.78] : [0.6, 0.6, 0.6], c: land ? '#' + gradAt(0.5 + v[1] * 0.5).getHexString() : '#eceef2' });
+  }
+}
+{ // four founding pillars
+  SH.pill = []; const xs = [-13.5, -4.5, 4.5, 13.5], cs = [PAL.blue, PAL.indigo, PAL.purple, PAL.pink], hs = [9, 8, 7, 6];
+  xs.forEach((x, k) => { for (let y = 0; y < hs[k]; y++) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) SH.pill.push({ p: [x + i - 1, y + 0.5, j - 1], s: [0.94, 0.94, 0.94], c: cs[k], k }); });
+}
+
+// keyframes: [start, shape, duration of the build, stagger mode]
+const KEYS = [
+  [0.4, 'one', 1.4, 'drop'],
+  [4.2, 'aige', 3.4, 'rain'],
+  [12.6, 'Y', 2.4, 'fly'],
+  [21.4, 'pyr', 3.6, 'layer'],
+  [31.4, 'field', 2.6, 'sweep'],
+  [43.2, 'globe', 2.4, 'fly'],
+  [50.4, 'pill', 2.0, 'up'],
+  [54.6, 'aige', 2.0, 'fly'],
+];
+const N = 1000;
+const geo = new RoundedBoxGeometry(1, 1, 1, 3, 0.14);
+const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0 }), N);
+mesh.castShadow = true; mesh.receiveShadow = true;
+mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+const colArr = new Float32Array(N * 3); mesh.instanceColor = new THREE.InstancedBufferAttribute(colArr, 3);
+scene.add(mesh);
+const colorCache = {};
+const C = hex => colorCache[hex] || (colorCache[hex] = new THREE.Color(hex));
+
+// resolve one instance's state in a shape at time t (globe spins)
+const GLOBE_C = [0, 10.2, 0], GLOBE_R = 8.2;
+function stateOf(name, i, t) {
+  const L = SH[name]; const vis = i < L.length; const e = L[vis ? i : i % L.length];
+  let p = e.p;
+  if (name === 'globe') { const a = t * 0.3, u = e.unit; const x = u[0] * Math.cos(a) + u[2] * Math.sin(a), z = -u[0] * Math.sin(a) + u[2] * Math.cos(a); p = [GLOBE_C[0] + x * GLOBE_R, GLOBE_C[1] + u[1] * GLOBE_R, GLOBE_C[2] + z * GLOBE_R]; }
+  return { p, s: vis ? e.s : [0, 0, 0], c: e.c, e, vis };
+}
+function delayOf(mode, e, i, dur) {
+  const r = hash(i + 7);
+  if (mode === 'rain') return r * (dur - 1.2);
+  if (mode === 'layer') return (e.layer || 0) / 6 * (dur - 1.4) + r * 0.5;
+  if (mode === 'sweep') return ((e.col || 0) / 40) * (dur - 1.3) + r * 0.25;
+  if (mode === 'up') return (e.p ? e.p[1] / 9 : 0) * (dur - 1.0) + r * 0.2;
+  return r * (dur - 1.2);
+}
+
+// ---------- camera path ----------
+const CAM = [
+  [0, [0, 7, 26], [0, 1.2, 0]],
+  [3.8, [3, 6, 21], [0, 1.6, 0]],
+  [6.8, [0, 16, 74], [0, 5.5, 0]],
+  [12.0, [-6, 15, 74], [0, 6, 0]],
+  [14.5, [-16, 24, 108], [0, 20.5, 0]],
+  [21.0, [14, 22, 106], [0, 20.5, 0]],
+  [23.5, [19, 15, 30], [0, 2.4, 0]],
+  [31.0, [-18, 13, 29], [0, 2.4, 0]],
+  [33.5, [0, 34, 54], [0, 1.5, 3]],
+  [43.0, [5, 31, 50], [0, 1.5, 3]],
+  [45.0, [0, 12, 64], [0, 10.4, 0]],
+  [50.0, [0, 12, 60], [0, 10.4, 0]],
+  [52.0, [0, 9, 50], [0, 5.0, 0]],
+  [54.4, [0, 9, 48], [0, 5.0, 0]],
+  [56.4, [0, 6, 78], [0, -4.5, 0]],
+  [60.0, [0, 6, 74], [0, -4.5, 0]],
+];
+function camAt(t) {
+  let i = 0; while (i < CAM.length - 2 && t > CAM[i + 1][0]) i++;
+  const [t0, p0, l0] = CAM[i], [t1, p1, l1] = CAM[i + 1]; const k = easeInOut(prog(t, t0, t1));
+  camera.position.set(lerp(p0[0], p1[0], k), lerp(p0[1], p1[1], k), lerp(p0[2], p1[2], k));
+  camera.lookAt(lerp(l0[0], l1[0], k), lerp(l0[1], l1[1], k), lerp(l0[2], l1[2], k));
+  camera.updateMatrixWorld();
+}
+
+// ---------- text ----------
+const TEXT = [
+  ['a1', 0.9, 3.9], ['a2', 4.2, 7.4],
+  ['b1', 8.2, 12.4], ['b2', 8.9, 12.4],
+  ['c0', 13.6, 21.2], ['c1', 13.8, 21.2],
+  ['d0', 22.0, 26.9], ['d1', 22.2, 26.9], ['d2', 24.4, 31.2], ['d3', 27.0, 31.2, 20],
+  ['e1', 32.2, 43.0],
+  ['f0', 44.0, 50.2], ['f1', 44.2, 50.2], ['f2', 45.6, 50.2],
+  ['g0', 51.0, 54.4], ['g1', 51.2, 54.4],
+  ['h1', 56.6, 61], ['h2', 57.3, 61], ['h3', 58.0, 61],
+];
+function show(el, t, tin, tout, dy = 34, fin = 0.8, fout = 0.5) {
+  const a = easeOutExpo(prog(t, tin, tin + fin)), b = smooth(prog(t, tout - fout, tout)), o = a * (1 - b);
+  el.style.opacity = o.toFixed(4);
+  el.style.filter = `blur(${((1 - a) * 12 + b * 8).toFixed(2)}px)`;
+  el.style.transform = (el.classList.contains('c') ? 'translateX(-50%) ' : '') + `translateY(${((1 - a) * dy - b * 10).toFixed(2)}px)`;
+}
+const counters = [['n200', 200, 27.2], ['n300', 300, 34.0], ['n1000', 1000, 35.0], ['n50000', 50000, 36.0]];
+const LABELS = [
+  ...['y0', 'y1', 'y2'].map((id, i) => ({ id, at: Yanchor[id], t0: 15.4 + i * 0.8, t1: 21.0, place: 'right' })),
+  { id: 'y3', at: Yanchor.y3, t0: 18.0, t1: 21.0, place: 'left-top' }, { id: 'y4', at: Yanchor.y4, t0: 18.5, t1: 21.0, place: 'right-top' },
+  ...[0, 1, 2, 3].map(k => ({ id: 'q' + k, at: [[-13.5, -4.5, 4.5, 13.5][k], 0, 2], t0: 52.0 + k * 0.2, t1: 54.4, place: 'below' })),
+];
+const v3 = new THREE.Vector3(), dummy = new THREE.Object3D(), tc = new THREE.Color(), q = new THREE.Quaternion(), eul = new THREE.Euler();
+
+window.renderFrame = function (t) {
+  camAt(t);
+  // which build is current
+  let ki = 0; while (ki < KEYS.length - 1 && t >= KEYS[ki + 1][0]) ki++;
+  const [kt, name, dur, mode] = KEYS[ki];
+  const prev = ki > 0 ? KEYS[ki - 1][1] : null;
+  for (let i = 0; i < N; i++) {
+    const B = stateOf(name, i, t);
+    const d = delayOf(mode, B.e, i, dur);
+    const local = prog(t, kt + d, kt + d + (mode === 'drop' ? 1.3 : 1.1));
+    let P, S, col, rot = 0;
+    if (!prev) {
+      // opening: the single block drops in with a bounce
+      const k = easeOutBounce(local);
+      P = [B.p[0], lerp(B.p[1] + 18, B.p[1], k), B.p[2]]; S = B.s; col = C(B.c);
+    } else {
+      const A = stateOf(prev, i, t);
+      const k = easeInOut(local);
+      const lift = Math.sin(Math.PI * k) * (mode === 'rain' ? 0 : 5 + hash(i) * 4);
+      let ap = A.p, as = A.s;
+      if (mode === 'rain' && !A.vis) { ap = [B.p[0] + (hash(i * 3) - 0.5) * 6, B.p[1] + 30 + hash(i) * 10, B.p[2] + (hash(i * 5) - 0.5) * 6]; as = B.s; }
+      if (mode === 'rain') { const kr = easeOutBounce(local); P = [lerp(ap[0], B.p[0], easeOutExpo(local)), lerp(ap[1], B.p[1], kr), lerp(ap[2], B.p[2], easeOutExpo(local))]; }
+      else P = [lerp(ap[0], B.p[0], k), lerp(ap[1], B.p[1], k) + lift, lerp(ap[2], B.p[2], k)];
+      // a block that is not in the next shape shrinks away; a new one grows in
+      const sk = A.vis && !B.vis ? smooth(local * 1.4) : !A.vis && B.vis ? (mode === 'rain' ? 1 : easeOutExpo(local)) : k;
+      S = [lerp(as[0], B.s[0], sk), lerp(as[1], B.s[1], sk), lerp(as[2], B.s[2], sk)];
+      if (!A.vis && !B.vis) S = [0, 0, 0];
+      col = tc.copy(C(A.c)).lerp(C(B.c), k).clone();
+      rot = Math.sin(Math.PI * k) * (hash(i * 9) - 0.5) * 3;
+    }
+    // the field lights up school by school, then pulses for 50,000 students
+    if (name === 'field' && B.vis) {
+      const e = B.e;
+      const lit = smooth(prog(t, 35.0 + (e.col + e.row * 0.6) * 0.035, 35.3 + (e.col + e.row * 0.6) * 0.035));
+      col = col.clone().lerp(gradAt(e.col / 40), lit);
+      const pulse = Math.max(0, Math.sin((e.col * 0.3 + e.row * 0.3) - (t - 36) * 4)) * smooth(prog(t, 36, 37)) * (1 - smooth(prog(t, 42.6, 43.2)));
+      S = [S[0], S[1] * (1 + pulse * 0.6), S[2]]; P = [P[0], P[1] * (1 + pulse * 0.6), P[2]];
+    }
+    dummy.position.set(P[0], P[1], P[2]);
+    eul.set(rot * 0.6, rot, rot * 0.3); dummy.quaternion.setFromEuler(eul);
+    dummy.scale.set(Math.max(S[0], 1e-4), Math.max(S[1], 1e-4), Math.max(S[2], 1e-4));
+    dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+    colArr[i * 3] = col.r; colArr[i * 3 + 1] = col.g; colArr[i * 3 + 2] = col.b;
+  }
+  mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true;
+  mesh.computeBoundingSphere();
+
+  for (const [id, a, b, dy] of TEXT) show($(id), t, a, b, dy);
+  for (const [id, n, t0] of counters) $(id).textContent = n === 50000 ? Math.round(5 * easeOutExpo(prog(t, t0, t0 + 1.8))) + ' 万+' : Math.round(n * easeOutExpo(prog(t, t0, t0 + 1.8))) + '+';
+  ['s0', 's1', 's2'].forEach((id, i) => show($(id), t, 33.8 + i, 43.0, 40));
+  for (const L of LABELS) {
+    const el = $(L.id); v3.set(...L.at).project(camera);
+    const x = (v3.x * 0.5 + 0.5) * W, y = (-v3.y * 0.5 + 0.5) * H;
+    if (L.place === 'right') { el.style.left = (x + 40) + 'px'; el.style.top = (y - 34) + 'px'; }
+    else if (L.place === 'left-top') { el.style.left = (x - 380) + 'px'; el.style.top = (y - 34) + 'px'; el.style.width = '360px'; }
+    else if (L.place === 'right-top') { el.style.left = (x + 20) + 'px'; el.style.top = (y - 34) + 'px'; }
+    else { el.style.left = x + 'px'; el.style.top = (y + 26) + 'px'; }
+    show(el, t, L.t0, L.t1, 20, 0.7, 0.4);
+  }
+  $('stage').style.opacity = (1 - smooth(prog(t, 59.3, 60))).toFixed(4);
+  renderer.render(scene, camera);
+};
+
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`; }
+// load every CJK glyph subset used on the page before the first frame
+Promise.all(['500', '700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans SC"`, $('stage').textContent))).then(() => document.fonts.ready).then(() => {
+  if (location.search.includes('play')) {
+    fit(); addEventListener('resize', fit);
+    const t0 = performance.now();
+    const loop = () => { window.renderFrame(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+    loop();
+  } else window.renderFrame(0);
+  window.__ready = true;
+});
+</script>
+</body>
+</html>

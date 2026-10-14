@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>认知自治 3 · 线</title>
+<link rel="stylesheet" href="vendor/noto-sc/500.css">
+<link rel="stylesheet" href="vendor/noto-sc/700.css">
+<link rel="stylesheet" href="vendor/noto-sc/900.css">
+<!--
+  Cognitive autonomy film 3, "Lines": 顺着线，问下去. Single-line drawing on white. One gradient line is a
+  person's train of thought: other lines pull at it, tools fork it, and the standing questions trace each
+  conclusion back to its source, evidence, boundary and consequences.
+  Open with ?play to preview (serve the cognitive-autonomy folder). render.mjs calls window.renderFrame(t).
+-->
+<style>
+  :root { --ink: #1d1d1f; --muted: #6e6e73;
+    --grad: linear-gradient(100deg, #0071e3 0%, #5e5ce6 45%, #af52de 75%, #ff375f 100%); }
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  body { font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; background: #fff; }
+  svg { position: absolute; inset: 0; }
+  .t { position: absolute; opacity: 0; white-space: nowrap; }
+  .c { left: 0; right: 0; text-align: center; }
+  .eyebrow { font-size: 32px; font-weight: 500; color: var(--muted); letter-spacing: 0.04em; }
+  .xl { font-size: 190px; font-weight: 900; line-height: 1; }
+  .h2 { font-size: 76px; font-weight: 900; line-height: 1.3; }
+  .h3 { font-size: 64px; font-weight: 700; line-height: 1.35; }
+  .sub { font-size: 36px; font-weight: 500; color: var(--muted); }
+  .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .latin { font-family: 'Inter Display', 'Noto Sans SC', sans-serif; letter-spacing: -0.05em; font-weight: 800; }
+  .lab { position: absolute; opacity: 0; white-space: nowrap; font-size: 34px; font-weight: 700; color: #6e6e73; }
+  .lab.big { font-size: 44px; color: var(--ink); }
+  .lab.ctr { transform: translateX(-50%); }
+  .pill { display: inline-block; padding: 12px 30px; border-radius: 999px; border: 1.5px solid #d2d2d7; font-size: 38px; font-weight: 500; }
+  .xs { font-size: 23px; font-weight: 500; color: #86868b; letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="sv" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <defs>
+      <linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1920" y2="0">
+        <stop offset="0" stop-color="#0071e3"/><stop offset="0.5" stop-color="#5e5ce6"/><stop offset="0.8" stop-color="#af52de"/><stop offset="1" stop-color="#ff375f"/>
+      </linearGradient>
+    </defs>
+    <g id="g"></g>
+  </svg>
+  <div id="labels"></div>
+  <div id="text"></div>
+</div>
+
+<script type="module">
+const DURATION = 120, W = 1920, H = 1080;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const easeInOut = x => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOutExpo = x => { x = clamp(x); return x === 1 ? 1 : 1 - Math.pow(2, -10 * x); };
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const GRAD = 'url(#gr)', GREY = '#c7c7cc', INK = '#1d1d1f';
+
+// ---------- text: [id, t0, t1, classes, style, html] ----------
+const G = s => `<span class="grad">${s}</span>`;
+const TEXT = [
+  ['a1', 1.0, 5.0, 'c h2', 'top:300px', '认识，从一个问题出发'],
+  ['a2', 5.4, 9.9, 'c h2', 'top:300px', `我真正要解决的问题${G('是什么？')}`],
+  ['a3', 10.4, 19.4, 'c h3', 'top:150px', '智能系统，正在进入认知的每一个环节'],
+  ['a4', 19.8, 23.6, 'c h3', 'top:80px', `判断，可能在不易觉察中，<br>被${G('生成、筛选和引导')}`],
+  ['b0', 24.2, 44.2, 'c eyebrow', 'top:150px', '同一种工具'],
+  ['b5', 44.6, 47.6, 'c h2', 'top:470px', `持续觉察，${G('工具如何影响自己')}`],
+  ['c1', 48.2, 57.2, 'c xl', 'top:200px', G('认知自治')],
+  ['c1s', 48.8, 57.2, 'c sub latin', 'top:410px; letter-spacing:0', 'Cognitive Autonomy'],
+  ['c2', 52.8, 57.2, 'c h3', 'top:800px', '主动发起，有效维持，及时调整'],
+  ['d0', 57.6, 85.4, 'c eyebrow', 'top:90px', '在每一个结论面前，问下去'],
+  ['q0', 60.2, 63.6, 'c h3', 'top:900px', '信息由谁或什么系统产生？'],
+  ['q1', 63.8, 67.2, 'c h3', 'top:900px', '证据是什么？'],
+  ['q2', 67.4, 70.8, 'c h3', 'top:900px', '结论在什么条件下成立？'],
+  ['q3', 71.0, 74.4, 'c h3', 'top:900px', '我应给予多高信任？'],
+  ['q4', 74.6, 78.0, 'c h3', 'top:900px', '人工智能能够扩展哪些能力？'],
+  ['q5', 78.2, 81.6, 'c h3', 'top:900px', '应当把哪些环节交给它？'],
+  ['q6', 81.8, 85.4, 'c h3', 'top:900px', `据此行动，${G('可能产生什么后果？')}`],
+  ['d8', 85.8, 90.0, 'c h2', 'top:380px', `对这些问题的持续练习，<br>让教育从知识学习，${G('走向心智训练')}`],
+  ['e0', 90.4, 103.6, 'c h2', 'top:220px', '说清楚自己的判断'],
+  ['f1', 104.4, 108.6, 'c h3', 'top:170px', `每一位公民，都能${G('形成、表达、')}<br>${G('检验和修正')}自己的判断`],
+  ['f2', 108.8, 113.6, 'c h2', 'top:220px', `认知自治，是${G('公民参与公共事务的前提')}`],
+  ['e1', 114.0, 121, 'c xl latin', 'top:210px; font-size:240px', 'AIGE.'],
+  ['e2', 114.8, 121, 'c h2', 'top:520px; line-height:1.1', '为每一个人，培养认知自治能力'],
+  ['e3', 115.6, 121, 'c h2', 'top:615px; line-height:1.1', G('携手共建')],
+  ['e4', 116.3, 121, 'c', 'top:790px', '<span class="pill">thuaige.org</span>'],
+  ['e5', 116.8, 121, 'c xs', 'top:975px', '清华大学计算机系　·　清华大学出版社　·　清华附中　·　清华附小'],
+];
+for (const [id, , , cls, style, html] of TEXT) { const d = document.createElement('div'); d.id = id; d.className = 't ' + cls; d.style.cssText = style; d.innerHTML = html; $('text').appendChild(d); }
+function show(el, t, tin, tout, dy = 30, fin = 0.8, fout = 0.5) {
+  const a = easeOutExpo(prog(t, tin, tin + fin)), b = smooth(prog(t, tout - fout, tout)), o = a * (1 - b);
+  el.style.opacity = o.toFixed(4);
+  const bl = (1 - a) * 12 + b * 8; el.style.filter = bl > 0.05 ? `blur(${bl.toFixed(2)}px)` : 'none';
+  el.style.transform = (el.classList.contains('ctr') ? 'translateX(-50%) ' : '') + `translateY(${((1 - a) * dy - b * 10).toFixed(2)}px)`;
+  return o;
+}
+
+// ---------- svg helpers ----------
+function mk(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); $('g').appendChild(e); return e; }
+// a stroked path that draws itself between t0 and t0+dur and fades out between t1-0.4 and t1
+const strokes = [];
+function line(d, t0, dur, t1, o = {}) {
+  const e = mk('path', { d, fill: 'none', stroke: o.stroke || GREY, 'stroke-width': o.w || 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  if (o.dash) e.setAttribute('data-dash', o.dash);
+  const s = { e, t0, dur, t1, len: e.getTotalLength(), dash: o.dash, ease: o.ease || easeInOut }; strokes.push(s); return s;
+}
+function drawStroke(s, t) {
+  const k = s.ease(prog(t, s.t0, s.t0 + s.dur)), out = smooth(prog(t, s.t1 - 0.4, s.t1));
+  s.e.style.visibility = t > s.t0 && t < s.t1 ? 'visible' : 'hidden';
+  if (s.dash) {
+    // dashed strokes reveal through a growing clip of the dash pattern
+    s.e.style.strokeDasharray = s.dash; s.e.style.opacity = (k > 0 ? 1 : 0) * (1 - out);
+    s.e.style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(2)}% 0 0)`;
+  } else {
+    s.e.style.strokeDasharray = `${s.len} ${s.len}`; s.e.style.strokeDashoffset = (s.len * (1 - k)).toFixed(1); s.e.style.opacity = (1 - out).toFixed(3);
+  }
+}
+const labs = [];
+function lab(html, x, y, t0, t1, cls = '') { const d = document.createElement('div'); d.className = 'lab ' + cls; d.innerHTML = html; d.style.left = x + 'px'; d.style.top = y + 'px'; $('labels').appendChild(d); labs.push({ el: d, t0, t1 }); return d; }
+function circle(cx, cy, r, t0, dur, t1, o = {}) {
+  const d = `M ${cx - r} ${cy} a ${r} ${r} 0 1 0 ${2 * r} 0 a ${r} ${r} 0 1 0 ${-2 * r} 0`;
+  return line(d, t0, dur, t1, o);
+}
+
+// ---------- act 1: one line of thought, pulled by others ----------
+const main = mk('path', { fill: 'none', stroke: GRAD, 'stroke-width': 7, 'stroke-linecap': 'round' });
+const MAIN_Y = 640;
+function mainPath(t) {
+  const head = lerp(-20, 1640, easeInOut(prog(t, 0.6, 9.6))) + 120 * smooth(prog(t, 10, 19.5));
+  const pull = smooth(prog(t, 19.8, 22.6));
+  let d = '';
+  for (let x = -20; x <= head; x += 12) {
+    let y = MAIN_Y + Math.sin(x / 210 + t * 0.6) * 14;
+    if (x > 900) y += Math.pow((x - 900) / 860, 2) * 260 * pull;
+    d += (d ? ' L ' : 'M ') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  return d || 'M -20 0';
+}
+const STEPS = ['议题选择', '信息获取', '理由组织', '意见表达', '行动实施'];
+STEPS.forEach((s, i) => {
+  const top = i % 2 === 0, x0 = 260 + i * 270, y0 = top ? 390 : 950, x1 = x0 + 260, y1 = MAIN_Y;
+  line(`M ${x0} ${y0} C ${x0} ${(y0 + y1) / 2}, ${x1 - 120} ${y1}, ${x1} ${y1}`, 14.4 + i * 0.9, 1.1, 23.8, { w: 3.5 });
+  lab(s, x0 - 30, top ? y0 - 58 : y0 + 12, 14.4 + i * 0.9, 23.8);
+});
+
+// ---------- act 2: four forks ----------
+const FORKS = [['可能提高效率', '也可能削弱耐心'], ['可能激发想法', '也可能让表达趋同'], ['可能帮助理解', '也可能掩盖理解不足'], ['可能提供多种视角', '也可能强化已有偏好']];
+FORKS.forEach(([up, dn], i) => {
+  const t0 = 24.6 + i * 5, t1 = t0 + 4.8;
+  line('M 160 580 L 820 580', t0, 0.7, t1, { stroke: INK, w: 6 });
+  line('M 820 580 C 1040 580, 1080 380, 1340 380 L 1760 380', t0 + 0.6, 1.0, t1, { stroke: GRAD, w: 7 });
+  line('M 820 580 C 1040 580, 1080 780, 1340 780 L 1760 780', t0 + 0.9, 1.0, t1, { stroke: GREY, w: 5 });
+  lab(up, 1340, 300, t0 + 1.2, t1, 'big');
+  lab(dn, 1340, 800, t0 + 1.6, t1, 'big');
+});
+
+// ---------- act 3: many lines converge into one ----------
+for (let i = 0; i < 9; i++) {
+  const y0 = 520 + (i - 4) * 70;
+  line(`M -20 ${y0} C 300 ${y0}, 500 680, 820 680`, 47.6 + i * 0.07, 1.4, 57.2, { w: 3, stroke: i === 4 ? GRAD : GREY });
+}
+line('M 820 680 L 1940 680', 48.8, 1.2, 57.2, { stroke: GRAD, w: 7 });
+
+// ---------- act 4: trace every conclusion ----------
+const NODE = [1060, 520];
+const node = (x, y, txt, t0, t1, big) => { circle(x, y, big ? 62 : 46, t0, 0.7, t1, { stroke: big ? INK : GREY, w: big ? 6 : 4 }); lab(txt, x, y - 26, t0 + 0.3, t1, 'ctr' + (big ? ' big' : '')); };
+node(NODE[0], NODE[1], '结论', 58.2, 85.4, true);
+// 1 source, 2 evidence
+const srcLine = line(`M ${NODE[0] - 62} ${NODE[1] - 8} C 820 470, 700 330, 506 330`, 60.5, 1.0, 85.4, { stroke: INK, w: 5 });
+node(460, 330, '来源', 61.3, 85.4);
+const eviLine = line(`M ${NODE[0] - 62} ${NODE[1] + 8} C 820 580, 700 730, 506 730`, 64.1, 1.0, 85.4, { stroke: INK, w: 5 });
+node(460, 730, '证据', 64.9, 85.4);
+// 3 boundary
+circle(NODE[0], NODE[1], 230, 67.7, 1.4, 85.4, { stroke: GREY, w: 3, dash: '2 16' });
+lab('适用边界', NODE[0] + 170, NODE[1] - 250, 68.6, 85.4);
+// 5 extension branches, 6 some handed to AI, 7 consequences ripple
+const BR = [[1560, 330], [1640, 520], [1560, 710]];
+const brLines = BR.map(([x, y], i) => line(`M ${NODE[0] + 62} ${NODE[1]} C 1260 ${NODE[1]}, ${x - 200} ${y}, ${x} ${y}`, 74.9 + i * 0.25, 1.0, 85.4, { stroke: INK, w: 4 }));
+const brAI = BR.map(([x, y], i) => i === 1 ? null : line(`M ${NODE[0] + 62} ${NODE[1]} C 1260 ${NODE[1]}, ${x - 200} ${y}, ${x} ${y}`, 78.5 + i * 0.3, 0.9, 85.4, { stroke: GRAD, w: 7 }));
+const ripples = [0, 1, 2].map(i => mk('circle', { cx: 1640, cy: 520, r: 10, fill: 'none', stroke: '#5e5ce6', 'stroke-width': 3 }));
+
+// ---------- act 5: account for your own line ----------
+const SEG = [[200, 620, INK, null, '判断如何形成', -1], [620, 1040, GRAD, null, 'AI 在哪些环节提供了帮助', 1], [1040, 1460, INK, null, '哪些内容经过核验', -1], [1460, 1760, '#aeaeb2', '3 18', '哪些部分仍然不确定', 1]];
+SEG.forEach(([x0, x1, st, dash, txt, side], i) => {
+  const t0 = 91.6 + i * 3;
+  line(`M ${x0} 600 L ${x1} 600`, t0, 1.0, 103.6, { stroke: st, w: dash ? 6 : 8, dash, ease: x => clamp(x) });
+  lab(txt, (x0 + x1) / 2, side < 0 ? 520 : 640, t0 + 0.4, 103.6, 'ctr big');
+});
+// check marks on the verified segment
+for (let k = 0; k < 3; k++) { const x = 1130 + k * 120; line(`M ${x} 632 l 10 12 l 22 -26`, 97.8 + k * 0.25, 0.3, 103.6, { stroke: '#5e5ce6', w: 5 }); }
+
+// ---------- act 6: many lines weave into a fabric ----------
+for (let i = 0; i < 11; i++) {
+  const y = 520 + i * 42; let d = '';
+  for (let x = -20; x <= 1940; x += 40) d += (d ? ' L ' : 'M ') + x + ' ' + (y + Math.sin(x / 160 + i * 1.3) * 16).toFixed(1);
+  line(d, 104.2 + i * 0.12, 2.2, 113.8, { stroke: i === 5 ? GRAD : '#d2d2d7', w: i === 5 ? 6 : 3 });
+}
+for (let j = 0; j < 15; j++) { const x = 160 + j * 114; line(`M ${x} 490 L ${x} 990`, 105.8 + j * 0.1, 1.6, 113.8, { stroke: '#e5e5ea', w: 2 }); }
+// end card underline
+line('M 700 470 L 1220 470', 114.6, 1.2, 121, { stroke: GRAD, w: 8 });
+
+// ---------- frame ----------
+window.renderFrame = function (t) {
+  main.setAttribute('d', mainPath(t));
+  main.style.opacity = (smooth(prog(t, 0.5, 0.9)) * (1 - smooth(prog(t, 23.4, 24.0)))).toFixed(3);
+  for (const s of strokes) drawStroke(s, t);
+  // trust calibration: the two trace lines swell and settle
+  const cal = Math.sin(Math.PI * prog(t, 71.2, 73.0));
+  srcLine.e.setAttribute('stroke-width', (5 + cal * 9).toFixed(2));
+  eviLine.e.setAttribute('stroke-width', (5 + cal * 4 + smooth(prog(t, 72.2, 73.6)) * 3).toFixed(2));
+  srcLine.e.setAttribute('stroke', t > 72.6 ? GREY : INK);
+  // consequences ripple out from the middle branch
+  ripples.forEach((c, i) => { const k = prog(t, 82.0 + i * 0.6, 84.2 + i * 0.6); c.setAttribute('r', (10 + k * 150).toFixed(1)); c.style.opacity = (k > 0 && t < 85.4 ? (1 - k) * 0.8 : 0).toFixed(3); });
+  for (const L of labs) show(L.el, t, L.t0, L.t1, 16, 0.6, 0.4);
+  for (const [id, a, b] of TEXT) show($(id), t, a, b);
+  $('stage').style.opacity = (1 - smooth(prog(t, 119.3, 120))).toFixed(4);
+};
+
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('stage').style.transform = `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`; }
+Promise.all(['500', '700', '900'].map(w => document.fonts.load(`${w} 40px "Noto Sans SC"`, $('stage').textContent))).then(() => document.fonts.ready).then(() => {
+  if (location.search.includes('play')) {
+    fit(); addEventListener('resize', fit);
+    const t0 = performance.now() - (+(new URLSearchParams(location.search).get('t')) || 0) * 1000;
+    const loop = () => { window.renderFrame(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+    loop();
+  } else window.renderFrame(0);
+  window.__ready = true;
+});
+</script>
+<audio id="au" src="audio/3-lines-zh.mp3" preload="auto"></audio><div id="hint" style="position:fixed;right:24px;top:20px;z-index:99;font:500 20px 'Noto Sans SC',sans-serif;color:#999;background:rgba(0,0,0,.35);padding:8px 14px;border-radius:8px;transition:opacity .3s">点击或按空格播放 / 暂停</div>
+<script>
+// preview player: click or press space to play / pause, with the soundtrack
+window.addEventListener('load', () => {
+  const au = document.getElementById('au'), hint = document.getElementById('hint'); let raf = 0;
+  const tick = () => { if (window.renderFrame) window.renderFrame(Math.min(au.currentTime, 119.99)); raf = requestAnimationFrame(tick); };
+  const toggle = () => { if (!window.__ready) return; if (au.paused) { au.play(); hint.style.opacity = 0; tick(); } else { au.pause(); cancelAnimationFrame(raf); hint.style.opacity = 1; } };
+  document.addEventListener('click', toggle); document.addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); toggle(); } });
+  au.addEventListener('ended', () => { cancelAnimationFrame(raf); hint.style.opacity = 1; });
+});
+</script>
+<script>
+// fit the 1920x1080 stage into the window
+const __fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); const b = document.getElementById('stage') || document.body; b.style.transformOrigin = '0 0'; b.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`; document.documentElement.style.cssText += ';overflow:hidden;background:#000'; };
+addEventListener('resize', __fit); addEventListener('load', __fit);
+</script>
+</body>
+</html>
