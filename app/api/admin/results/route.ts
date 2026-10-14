@@ -1,4 +1,4 @@
-import { listRankingSubmissions, listVoiceSubmissions } from "../../../../db";
+import { listDurationSubmissions, listRankingSubmissions, listVoiceSubmissions } from "../../../../db";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => ({})) as { code?: string };
@@ -9,5 +9,6 @@ export async function POST(request: Request) {
   const courseRows = listRankingSubmissions("course_rankings");
   const autonomyRows = listRankingSubmissions("autonomy_rankings");
   const promoRows = listRankingSubmissions("promo_rankings");
-  return Response.json({ rows, courseRows, autonomyRows, promoRows });
+  const durationRows = listDurationSubmissions();
+  return Response.json({ rows, courseRows, autonomyRows, promoRows, durationRows });
 }

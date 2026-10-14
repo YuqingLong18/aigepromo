@@ -272,6 +272,15 @@ footer { padding:24px max(24px,5vw); border-top:1px solid var(--aige-line); colo
 .ranking-panel li b { float:right; color:var(--aige-accent); font-size:12px; }
 @media(max-width:760px){.lesson-heading{align-items:flex-start;flex-direction:column}.score-progress{text-align:left}.candidate-tabs,.candidate-tabs.six-tabs,.candidate-tabs.three-tabs{display:flex;overflow:auto}.candidate-tabs button{min-width:130px}.score-item{grid-template-columns:1fr 62px;gap:10px;padding:16px 0}.score-buttons{grid-column:1/-1;grid-row:2}.score-buttons button{flex:1}.score-value{grid-column:2;grid-row:1}.player-caption{align-items:flex-start;flex-direction:column}.frame-wrap{aspect-ratio:16/10}.voice-warning{align-items:flex-start;flex-direction:column}}
 @media(max-width:760px){.voice-candidate-grid{grid-template-columns:1fr}.voice-selection-heading{align-items:flex-start;flex-direction:column}.voice-requirements{justify-content:flex-start}}
+.duration-review { max-width:720px; }
+.duration-list { display:grid; gap:28px; }
+.duration-item { padding:24px; border:1px solid var(--aige-line); background:#fff; }
+.duration-item-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.duration-item-head strong { font-size:16px; }
+.duration-value { color:var(--aige-accent); font-size:13px; font-weight:700; }
+.duration-item [data-slot="slider-range"] { background:var(--aige-accent); }
+.duration-item [data-slot="slider-thumb"] { border-color:var(--aige-accent); }
+.duration-scale { display:flex; justify-content:space-between; margin-top:10px; color:var(--aige-muted); font-size:11px; }
 .result-section { margin-top:52px; }
 .result-section h2 { margin-bottom:6px; font-size:24px; }
 .result-ranking { margin:5px 0 0; padding:0; list-style:none; }

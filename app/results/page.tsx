@@ -6,6 +6,7 @@ type VoiceRow = { id:number; name:string; choice:string; comment:string; created
 type CourseRow = { id:number; name:string; scores:string; ranking:string; comment:string; createdAt:string };
 type AutonomyRow = CourseRow;
 type PromoRow = CourseRow;
+type DurationRow = { id:number; name:string; promoMin:number; promoMax:number; autonomyMin:number; autonomyMax:number; courseMin:number; courseMax:number; comment:string; createdAt:string };
 const voiceNames: Record<string,string> = {
   female_a:"女声 A · 明亮清晰", female_b:"女声 B · 温暖灵动", female_c:"女声 C · 知性爽朗",
   male_a:"男声 A · 清亮好奇", male_b:"男声 B · 温暖有力", male_c:"男声 C · 轻松机敏", male_d:"男声 D · 温厚从容", male_e:"男声 E · 沉着清晰", male_f:"男声 F · 磁性有趣",
@@ -30,17 +31,19 @@ export default function Results() {
   const [courseRows,setCourseRows]=useState<CourseRow[]>([]);
   const [autonomyRows,setAutonomyRows]=useState<AutonomyRow[]>([]);
   const [promoRows,setPromoRows]=useState<PromoRow[]>([]);
+  const [durationRows,setDurationRows]=useState<DurationRow[]>([]);
   const [error,setError]=useState("");
   async function load(e:FormEvent) {
     e.preventDefault(); setError("");
     const res=await fetch("/api/admin/results",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({code})});
     if(!res.ok){setError("查看码不正确");return}
-    const data=await res.json(); setVoiceRows(data.rows); setCourseRows(data.courseRows ?? []); setAutonomyRows(data.autonomyRows ?? []); setPromoRows(data.promoRows ?? []);
+    const data=await res.json(); setVoiceRows(data.rows); setCourseRows(data.courseRows ?? []); setAutonomyRows(data.autonomyRows ?? []); setPromoRows(data.promoRows ?? []); setDurationRows(data.durationRows ?? []);
   }
   return <main className="results-page"><div className="results-wrap"><p className="eyebrow">AIGE / RESULTS</p><h1>评审结果</h1>{voiceRows===null?<form className="stack results-login" onSubmit={load}><label htmlFor="admin">结果查看码</label><input id="admin" type="password" value={code} onChange={e=>setCode(e.target.value)} autoFocus/><button>查看结果</button>{error&&<p className="error">{error}</p>}</form>:<>
     <section className="result-section"><h2>课程视频评分</h2><p className="muted">共 {courseRows.length} 条提交记录</p><div className="results-list">{courseRows.map(row=>{const scores=JSON.parse(row.scores) as Record<string,number>;const ranking=JSON.parse(row.ranking) as string[];return <article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking">{ranking.map((id,index)=><li key={id}><span>{index+1}. {courseNames[id]||id}</span><b>{scores[id]} 分</b></li>)}</ol>{row.comment&&<p>{row.comment}</p>}</article>})}</div></section>
     <section className="result-section"><h2>推广视频评分</h2><p className="muted">共 {promoRows.length} 条提交记录</p><div className="results-list">{promoRows.map(row=>{const scores=JSON.parse(row.scores) as Record<string,number>;const ranking=JSON.parse(row.ranking) as string[];return <article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking">{ranking.map((id,index)=><li key={id}><span>{index+1}. {promoNames[id]||id}</span><b>{scores[id]} 分</b></li>)}</ol>{row.comment&&<p>{row.comment}</p>}</article>})}</div></section>
     <section className="result-section"><h2>认知自治评分</h2><p className="muted">共 {autonomyRows.length} 条提交记录</p><div className="results-list">{autonomyRows.map(row=>{const scores=JSON.parse(row.scores) as Record<string,number>;const ranking=JSON.parse(row.ranking) as string[];return <article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking">{ranking.map((id,index)=><li key={id}><span>{index+1}. {autonomyNames[id]||id}</span><b>{scores[id]} 分</b></li>)}</ol>{row.comment&&<p>{row.comment}</p>}</article>})}</div></section>
     <section className="result-section"><h2>配音挑选</h2><p className="muted">共 {voiceRows.length} 条提交记录</p><div className="results-list">{voiceRows.map(row=><article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><div className="voice-result-picks">{parseVoiceChoices(row.choice).map(id=><b key={id}>{voiceNames[id]||id}</b>)}</div>{row.comment&&<p>{row.comment}</p>}</article>)}</div></section>
+    <section className="result-section"><h2>视频时长偏好</h2><p className="muted">共 {durationRows.length} 条提交记录</p><div className="results-list">{durationRows.map(row=><article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking"><li><span>推广视频</span><b>{row.promoMin}–{row.promoMax} 分钟</b></li><li><span>认知自治科普</span><b>{row.autonomyMin}–{row.autonomyMax} 分钟</b></li><li><span>课程</span><b>{row.courseMin}–{row.courseMax} 分钟</b></li></ol>{row.comment&&<p>{row.comment}</p>}</article>)}</div></section>
   </>}</div></main>;
 }

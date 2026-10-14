@@ -1,8 +1,9 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
+import { Slider } from "@/components/ui/slider";
 
-const tabs = ["课程视频", "推广视频", "认知自治", "配音挑选"] as const;
+const tabs = ["课程视频", "推广视频", "认知自治", "配音挑选", "视频时长"] as const;
 const lessonCandidates = [
   { id: "black-gold", label: "方案 1", style: "黑金原版", detail: "黑色背景、金色文字，只有音效", url: "/content/lesson-01-web/1-original-black-gold/index.html?lang=zh" },
   { id: "minimal-math", label: "方案 2", style: "极简数学", detail: "近黑画布、白色衬线字、自绘线条", url: "/content/lesson-01-web/2-minimal-math/math/index.html?lang=zh" },
@@ -34,6 +35,11 @@ const voices = [
   { id: "male_e", label: "男声 E · 沉着清晰", gender: "男声", note: "清晰有质感的成熟男声，讲解利落，情绪克制。" },
   { id: "male_f", label: "男声 F · 磁性有趣", gender: "男声", note: "略低、温暖的男声，以细微语气变化带出趣味。" },
 ] as const;
+const durationTypes = [
+  { id: "promo", label: "推广视频", default: [1, 1] as [number, number] },
+  { id: "autonomy", label: "认知自治科普", default: [2, 2] as [number, number] },
+  { id: "course", label: "课程", default: [5, 5] as [number, number] },
+] as const;
 
 export default function Home() {
   const [stage, setStage] = useState<"loading" | "gate" | "name" | "site">("loading");
@@ -51,6 +57,10 @@ export default function Home() {
   const [autonomyComment, setAutonomyComment] = useState("");
   const [voiceChoices, setVoiceChoices] = useState<string[]>([]);
   const [comment, setComment] = useState("");
+  const [durationRange, setDurationRange] = useState<Record<(typeof durationTypes)[number]["id"], [number, number]>>(
+    () => Object.fromEntries(durationTypes.map((type) => [type.id, type.default])) as Record<(typeof durationTypes)[number]["id"], [number, number]>
+  );
+  const [durationComment, setDurationComment] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -120,6 +130,23 @@ export default function Home() {
     setBusy(false); setMessage(res.ok ? "已收到并记录，谢谢你的选择。" : "提交失败，请稍后再试。");
   }
 
+  async function submitDuration(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setMessage("");
+    const res = await fetch("/api/video-duration", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name,
+        promoMin: durationRange.promo[0], promoMax: durationRange.promo[1],
+        autonomyMin: durationRange.autonomy[0], autonomyMax: durationRange.autonomy[1],
+        courseMin: durationRange.course[0], courseMax: durationRange.course[1],
+        comment: durationComment,
+      }),
+    });
+    setBusy(false); setMessage(res.ok ? "时长偏好已记录，谢谢。" : "提交失败，请稍后再试。");
+  }
+
   if (stage === "loading") return <main className="gate"><div><p className="eyebrow">AIGE / PRIVATE PREVIEW</p><div className="loader" /></div></main>;
   if (stage === "gate") return <main className="gate"><section className="gate-card"><p className="eyebrow">AIGE / PRIVATE PREVIEW</p><h1>内容评审</h1><p className="muted">请输入邀请码继续</p><form onSubmit={enter} className="stack"><label htmlFor="invite">邀请码</label><input id="invite" type="password" value={code} onChange={(e) => setCode(e.target.value)} autoFocus autoComplete="off" /><button disabled={busy || !code}>{busy ? "验证中…" : "进入"}</button>{message && <p className="error" role="alert">{message}</p>}</form></section></main>;
   if (stage === "name") return <main className="gate"><section className="gate-card"><p className="eyebrow">WELCOME</p><h1>您的名字</h1><p className="muted">请使用真名，您的选择和建议将会被记录。</p><form onSubmit={saveName} className="stack"><label htmlFor="name">真实姓名</label><input id="name" value={name} onChange={(e) => setName(e.target.value)} autoFocus maxLength={40} /><button disabled={!name.trim()}>继续</button></form></section></main>;
@@ -162,6 +189,7 @@ export default function Home() {
         </form>
       </div>}
       {activeTab === "配音挑选" && <div className="audition voice-audition"><div className="intro"><p className="eyebrow">CHINESE VOICE AUDITION / 9 位候选人</p><h2>试听并选择你喜欢的声音</h2><p>共有 3 位女声和 6 位男声。请分别至少选择 1 位，也可以选择更多候选人。</p></div><form onSubmit={submitChoice}><div className="voice-selection-heading"><p className="choice-heading">试听与选择</p><div className="voice-requirements" aria-live="polite"><span className={hasFemaleVoice ? "done" : ""}>{hasFemaleVoice ? "✓ " : ""}女声至少 1 位</span><span className={hasMaleVoice ? "done" : ""}>{hasMaleVoice ? "✓ " : ""}男声至少 1 位</span><b>已选 {voiceChoices.length} 位</b></div></div><div className="voice-candidate-grid">{voices.map((voice) => { const selected = voiceChoices.includes(voice.id); return <article key={voice.id} className={`voice-pick-card ${selected ? "selected" : ""}`}><label className="voice-pick-selector"><input type="checkbox" name="voice" value={voice.id} checked={selected} onChange={() => toggleVoice(voice.id)} /><span className="check-mark" aria-hidden="true">{selected ? "✓" : ""}</span><span className="voice-pick-copy"><strong>{voice.label}</strong><small>{voice.gender} · {voice.note}</small></span></label><audio controls preload="none" src={`/audio/voice-auditions/${voice.id}.mp3`}>你的浏览器不支持音频播放。</audio></article>})}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：我喜欢这些声音的自然感，但语速可以再慢一点……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交配音选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
+      {activeTab === "视频时长" && <div className="audition duration-review"><div className="intro"><p className="eyebrow">VIDEO LENGTH / 3 种类型</p><h2>你期待的视频时长</h2><p>拖动每种视频类型的滑块两端，设置你能接受的时长范围（分钟）。</p></div><form onSubmit={submitDuration}><div className="duration-list">{durationTypes.map((type) => { const range = durationRange[type.id]; return <div className="duration-item" key={type.id}><div className="duration-item-head"><strong>{type.label}</strong><span className="duration-value">{range[0]}–{range[1]} 分钟</span></div><Slider min={0} max={15} step={0.5} value={range} onValueChange={(value) => setDurationRange((current) => ({ ...current, [type.id]: [value[0], value[1]] as [number, number] }))} /><div className="duration-scale"><span>0 分钟</span><span>15 分钟</span></div></div>; })}</div><label className="comment-label" htmlFor="duration-comment">补充建议 <span>选填</span></label><textarea id="duration-comment" value={durationComment} onChange={(e) => setDurationComment(e.target.value)} maxLength={500} placeholder="比如：课程视频如果拆成几个短片会更好……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交时长偏好"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
     </section>
     <footer>仅供内部评审 · 所有选择将被记录</footer>
   </main>;
