@@ -13,7 +13,7 @@ Requirements:
 
 ## Files to commit
 
-Commit the application source, `public/`, `package.json`, `package-lock.json`, `Dockerfile`, `compose.yaml`, `.dockerignore`, `.env.example`, and configuration files.
+Commit the application source, `public/`, `package.json`, `package-lock.json`, `Dockerfile`, `compose.yaml`, `.dockerignore`, `.env.example`, `deploy/`, and configuration files.
 
 Do not commit `.env`, `.env.local`, `.dev.vars`, `data/`, build output, dependencies, deployment archives, or database backups. Reviewer submissions belong in the SQLite database and should be backed up separately.
 
@@ -54,6 +54,32 @@ npm start
 ```
 
 Run the process under systemd, another process supervisor, or a container restart policy. Do not expose port 3000 directly to the public internet; proxy it through a TLS-enabled web server.
+
+## pm2 deployment
+
+`deploy/ecosystem.config.cjs` reads secrets from a `.env` file in the repo root (the same file used for Docker deployment) and runs the standalone server as a single pm2-managed process.
+
+```sh
+npm ci
+npm run build
+cp .env.example .env   # fill in INVITE_CODE, SESSION_SECRET, ADMIN_CODE
+pm2 start deploy/ecosystem.config.cjs
+pm2 save
+pm2 startup            # follow the printed command once, to start pm2 on boot
+```
+
+Put Nginx or Caddy in front of `127.0.0.1:3040` using [deploy/nginx.conf.example](./deploy/nginx.conf.example) and enable HTTPS.
+
+To deploy an update:
+
+```sh
+git pull
+npm ci
+npm run build
+pm2 restart aigepromo
+```
+
+Keep this to one pm2 instance; SQLite is not safe for multiple instances writing the same file (see Docker section above).
 
 ## Existing hosted data
 

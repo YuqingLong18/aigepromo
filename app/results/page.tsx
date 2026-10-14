@@ -7,8 +7,10 @@ type CourseRow = { id:number; name:string; scores:string; ranking:string; commen
 type AutonomyRow = CourseRow;
 type PromoRow = CourseRow;
 const voiceNames: Record<string,string> = {
-  zf_xiaoxiao:"zf_xiaoxiao · 女声", zf_xiaoyi:"zf_xiaoyi · 女声", zf_xiaobei:"zf_xiaobei · 女声", zf_026:"zf_026 · 女声", zf_084:"zf_084 · 女声",
-  zm_yunxi:"zm_yunxi · 男声", zm_yunyang:"zm_yunyang · 男声", zm_yunjian:"zm_yunjian · 男声", zm_yunxia:"zm_yunxia · 男声", zm_031:"zm_031 · 男声", zm_057:"zm_057 · 男声", zm_016:"zm_016 · 男声",
+  female_a:"女声 A · 明亮清晰", female_b:"女声 B · 温暖灵动", female_c:"女声 C · 知性爽朗",
+  male_a:"男声 A · 清亮好奇", male_b:"男声 B · 温暖有力", male_c:"男声 C · 轻松机敏", male_d:"男声 D · 温厚从容", male_e:"男声 E · 沉着清晰", male_f:"男声 F · 磁性有趣",
+  zf_xiaoxiao:"zf_xiaoxiao · 女声（旧版）", zf_xiaoyi:"zf_xiaoyi · 女声（旧版）", zf_xiaobei:"zf_xiaobei · 女声（旧版）", zf_026:"zf_026 · 女声（旧版）", zf_084:"zf_084 · 女声（旧版）",
+  zm_yunxi:"zm_yunxi · 男声（旧版）", zm_yunyang:"zm_yunyang · 男声（旧版）", zm_yunjian:"zm_yunjian · 男声（旧版）", zm_yunxia:"zm_yunxia · 男声（旧版）", zm_031:"zm_031 · 男声（旧版）", zm_057:"zm_057 · 男声（旧版）", zm_016:"zm_016 · 男声（旧版）",
   steady:"A · 沉稳叙事（旧版）", warm:"B · 自然亲和（旧版）", clear:"C · 清晰专业（旧版）", bright:"D · 年轻活力（旧版）",
 };
 const courseNames: Record<string,string> = { "black-gold":"方案 1 · 黑金原版", "minimal-math":"方案 2 · 极简数学", "flat-vector":"方案 3 · 扁平矢量", "paper-collage":"方案 4 · 纸张拼贴", "voiced-minimal":"方案 5 · 极简数学配音版" };

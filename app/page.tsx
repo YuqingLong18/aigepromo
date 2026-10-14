@@ -4,11 +4,11 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 
 const tabs = ["课程视频", "推广视频", "认知自治", "配音挑选"] as const;
 const lessonCandidates = [
-  { id: "black-gold", label: "方案 1", style: "黑金原版", detail: "黑色背景、金色文字，只有音效", url: "/content/lesson-01-web/1-original-black-gold/?lang=zh" },
-  { id: "minimal-math", label: "方案 2", style: "极简数学", detail: "近黑画布、白色衬线字、自绘线条", url: "/content/lesson-01-web/2-minimal-math/math/?lang=zh" },
-  { id: "flat-vector", label: "方案 3", style: "扁平矢量", detail: "深空渐变、明亮的扁平图形", url: "/content/lesson-01-web/3-flat-vector/flat/?lang=zh" },
-  { id: "paper-collage", label: "方案 4", style: "纸张拼贴", detail: "纸张纹理、胶带照片、定格动画质感", url: "/content/lesson-01-web/4-paper-collage/paper/?lang=zh" },
-  { id: "voiced-minimal", label: "方案 5", style: "极简数学 · 配音版", detail: "极简数学风格，加入旁白和背景音乐", url: "/content/lesson-01-web/5-voiced-minimal-math/math/?lang=zh" },
+  { id: "black-gold", label: "方案 1", style: "黑金原版", detail: "黑色背景、金色文字，只有音效", url: "/content/lesson-01-web/1-original-black-gold/index.html?lang=zh" },
+  { id: "minimal-math", label: "方案 2", style: "极简数学", detail: "近黑画布、白色衬线字、自绘线条", url: "/content/lesson-01-web/2-minimal-math/math/index.html?lang=zh" },
+  { id: "flat-vector", label: "方案 3", style: "扁平矢量", detail: "深空渐变、明亮的扁平图形", url: "/content/lesson-01-web/3-flat-vector/flat/index.html?lang=zh" },
+  { id: "paper-collage", label: "方案 4", style: "纸张拼贴", detail: "纸张纹理、胶带照片、定格动画质感", url: "/content/lesson-01-web/4-paper-collage/paper/index.html?lang=zh" },
+  { id: "voiced-minimal", label: "方案 5", style: "极简数学 · 配音版", detail: "极简数学风格，加入旁白和背景音乐", url: "/content/lesson-01-web/5-voiced-minimal-math/math/index.html?lang=zh" },
 ] as const;
 const autonomyCandidates = [
   { id: "dots", label: "A1", group: "认知自治三部", style: "句号，由你落下", detail: "点阵视觉方案", url: "/content/cognitive-autonomy/cognitive-autonomy-html/1-dots-zh.html" },
@@ -19,23 +19,20 @@ const autonomyCandidates = [
   { id: "two-red-books", label: "B3", group: "科普三部", style: "两本红皮书", detail: "纪录片式解说风格", url: "/content/cognitive-autonomy/science-pop-html/C-two-red-books.html" },
 ] as const;
 const promoCandidates = [
-  { id: "keynote", label: "方案 A", style: "Keynote 粒子", detail: "白色背景、粒子与大字排版", url: "/content/promo-vid/A-keynote/?play" },
-  { id: "dot", label: "方案 B", style: "圆点叙事", detail: "渐变圆点串联学校、世界与 AIGE", url: "/content/promo-vid/B-dot-zh/?play" },
-  { id: "blocks", label: "方案 C", style: "积木构建", detail: "柔和积木与空间运动组成 AIGE", url: "/content/promo-vid/C-blocks-zh/?play" },
+  { id: "keynote", label: "方案 A", style: "Keynote 粒子", detail: "白色背景、粒子与大字排版", url: "/content/promo-vid/A-keynote/index.html?play" },
+  { id: "dot", label: "方案 B", style: "圆点叙事", detail: "渐变圆点串联学校、世界与 AIGE", url: "/content/promo-vid/B-dot-zh/index.html?play" },
+  { id: "blocks", label: "方案 C", style: "积木构建", detail: "柔和积木与空间运动组成 AIGE", url: "/content/promo-vid/C-blocks-zh/index.html?play" },
 ] as const;
 const voices = [
-  { id: "zf_xiaoxiao", label: "zf_xiaoxiao", gender: "女声", note: "标准普通话，清晰全面" },
-  { id: "zf_xiaoyi", label: "zf_xiaoyi", gender: "女声", note: "音色较高，更年轻" },
-  { id: "zf_xiaobei", label: "zf_xiaobei", gender: "女声", note: "柔和，语速较慢" },
-  { id: "zf_026", label: "zf_026", gender: "女声", note: "音高变化丰富，节奏均匀" },
-  { id: "zf_084", label: "zf_084", gender: "女声", note: "明亮，音色较高" },
-  { id: "zm_yunxi", label: "zm_yunxi", gender: "男声", note: "年轻，有活力" },
-  { id: "zm_yunyang", label: "zm_yunyang", gender: "男声", note: "更低沉、富表现力，略带播音感" },
-  { id: "zm_yunjian", label: "zm_yunjian", gender: "男声", note: "中音，精力充沛" },
-  { id: "zm_yunxia", label: "zm_yunxia", gender: "男声", note: "少年感，适合角色声音" },
-  { id: "zm_031", label: "zm_031", gender: "男声", note: "温暖、低沉" },
-  { id: "zm_057", label: "zm_057", gender: "男声", note: "音高变化活跃，中低音" },
-  { id: "zm_016", label: "zm_016", gender: "男声", note: "轻盈，表现活跃" },
+  { id: "female_a", label: "女声 A · 明亮清晰", gender: "女声", note: "年轻成年女声，明亮、自信、清晰。" },
+  { id: "female_b", label: "女声 B · 温暖灵动", gender: "女声", note: "成年女声，温暖有亲和力，表达灵动。" },
+  { id: "female_c", label: "女声 C · 知性爽朗", gender: "女声", note: "成年女声，爽朗利落，解释有条理。" },
+  { id: "male_a", label: "男声 A · 清亮好奇", gender: "男声", note: "年轻成年男声，清亮自然，像朋友一样讲知识。" },
+  { id: "male_b", label: "男声 B · 温暖有力", gender: "男声", note: "成年男声，温暖饱满，节奏鲜明。" },
+  { id: "male_c", label: "男声 C · 轻松机敏", gender: "男声", note: "年轻成年男声，轻快、有交流感。" },
+  { id: "male_d", label: "男声 D · 温厚从容", gender: "男声", note: "温厚的中低音，像有经验的老师，平稳但有交流感。" },
+  { id: "male_e", label: "男声 E · 沉着清晰", gender: "男声", note: "清晰有质感的成熟男声，讲解利落，情绪克制。" },
+  { id: "male_f", label: "男声 F · 磁性有趣", gender: "男声", note: "略低、温暖的男声，以细微语气变化带出趣味。" },
 ] as const;
 
 export default function Home() {
@@ -72,8 +69,8 @@ export default function Home() {
   const autonomyRanking = useMemo(() => autonomyCandidates.filter((item) => autonomyScores[item.id]).slice().sort((a, b) => (autonomyScores[b.id] - autonomyScores[a.id]) || autonomyCandidates.indexOf(a) - autonomyCandidates.indexOf(b)), [autonomyScores]);
   const selectedPromo = promoCandidates.find((item) => item.id === activePromo) ?? promoCandidates[0];
   const promoRanking = useMemo(() => promoCandidates.filter((item) => promoScores[item.id]).slice().sort((a, b) => (promoScores[b.id] - promoScores[a.id]) || promoCandidates.indexOf(a) - promoCandidates.indexOf(b)), [promoScores]);
-  const hasFemaleVoice = voiceChoices.some((id) => id.startsWith("zf_"));
-  const hasMaleVoice = voiceChoices.some((id) => id.startsWith("zm_"));
+  const hasFemaleVoice = voiceChoices.some((id) => id.startsWith("female_"));
+  const hasMaleVoice = voiceChoices.some((id) => id.startsWith("male_"));
 
   function toggleVoice(id: string) {
     setVoiceChoices((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -164,7 +161,7 @@ export default function Home() {
           <div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交认知自治评分"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div>
         </form>
       </div>}
-      {activeTab === "配音挑选" && <div className="audition voice-audition"><div className="intro"><p className="eyebrow">CHINESE VOICE AUDITION / 12 位候选人</p><h2>试听并选择你喜欢的声音</h2><p>共有 5 位女声和 7 位男声。请分别至少选择 1 位，也可以选择更多候选人。</p></div><form onSubmit={submitChoice}><div className="voice-selection-heading"><p className="choice-heading">试听与选择</p><div className="voice-requirements" aria-live="polite"><span className={hasFemaleVoice ? "done" : ""}>{hasFemaleVoice ? "✓ " : ""}女声至少 1 位</span><span className={hasMaleVoice ? "done" : ""}>{hasMaleVoice ? "✓ " : ""}男声至少 1 位</span><b>已选 {voiceChoices.length} 位</b></div></div><div className="voice-candidate-grid">{voices.map((voice) => { const selected = voiceChoices.includes(voice.id); return <article key={voice.id} className={`voice-pick-card ${selected ? "selected" : ""}`}><label className="voice-pick-selector"><input type="checkbox" name="voice" value={voice.id} checked={selected} onChange={() => toggleVoice(voice.id)} /><span className="check-mark" aria-hidden="true">{selected ? "✓" : ""}</span><span className="voice-pick-copy"><strong>{voice.label}</strong><small>{voice.gender} · {voice.note}</small></span></label><audio controls preload="none" src={`/audio/voice-auditions/${voice.id}.mp3`}>你的浏览器不支持音频播放。</audio></article>})}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：我喜欢这些声音的自然感，但语速可以再慢一点……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交配音选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
+      {activeTab === "配音挑选" && <div className="audition voice-audition"><div className="intro"><p className="eyebrow">CHINESE VOICE AUDITION / 9 位候选人</p><h2>试听并选择你喜欢的声音</h2><p>共有 3 位女声和 6 位男声。请分别至少选择 1 位，也可以选择更多候选人。</p></div><form onSubmit={submitChoice}><div className="voice-selection-heading"><p className="choice-heading">试听与选择</p><div className="voice-requirements" aria-live="polite"><span className={hasFemaleVoice ? "done" : ""}>{hasFemaleVoice ? "✓ " : ""}女声至少 1 位</span><span className={hasMaleVoice ? "done" : ""}>{hasMaleVoice ? "✓ " : ""}男声至少 1 位</span><b>已选 {voiceChoices.length} 位</b></div></div><div className="voice-candidate-grid">{voices.map((voice) => { const selected = voiceChoices.includes(voice.id); return <article key={voice.id} className={`voice-pick-card ${selected ? "selected" : ""}`}><label className="voice-pick-selector"><input type="checkbox" name="voice" value={voice.id} checked={selected} onChange={() => toggleVoice(voice.id)} /><span className="check-mark" aria-hidden="true">{selected ? "✓" : ""}</span><span className="voice-pick-copy"><strong>{voice.label}</strong><small>{voice.gender} · {voice.note}</small></span></label><audio controls preload="none" src={`/audio/voice-auditions/${voice.id}.mp3`}>你的浏览器不支持音频播放。</audio></article>})}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：我喜欢这些声音的自然感，但语速可以再慢一点……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交配音选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
     </section>
     <footer>仅供内部评审 · 所有选择将被记录</footer>
   </main>;
