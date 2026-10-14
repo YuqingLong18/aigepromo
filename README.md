@@ -1,4 +1,10 @@
-# vinext-starter
+# AIGE 内容评审
+
+This repository contains the AIGE private content-review site and all media currently shown in its course, promotion, cognitive-autonomy, and voice-audition screens.
+
+For repository hygiene, required assets, secrets, and deployment options, see [SELF_HOSTING.md](./SELF_HOSTING.md).
+
+## Framework notes
 
 A clean full-stack starter running on [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and Drizzle support.
 
