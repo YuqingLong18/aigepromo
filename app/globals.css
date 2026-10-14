@@ -204,3 +204,47 @@ footer { padding:24px max(24px,5vw); border-top:1px solid var(--aige-line); colo
 .results-list b { color:var(--aige-accent); font-size:13px; }
 .results-list p { margin:13px 0 0; line-height:1.65; }
 @media(max-width:700px){.gate-card{padding:30px}.brand span{display:none}.tabs{gap:22px}.content{padding-top:36px}.placeholder{grid-template-columns:1fr}.placeholder-number{display:none}.placeholder>div:last-child{padding:34px}.voice-grid{grid-template-columns:1fr}h1{font-size:36px}h2{font-size:29px}.submit-row{align-items:flex-start;flex-direction:column}.submit-row button{width:100%}}
+
+.lesson-review { max-width:1080px; margin:0 auto; }
+.lesson-heading { display:flex; justify-content:space-between; gap:30px; align-items:flex-end; margin-bottom:32px; }
+.lesson-heading h2 { margin-bottom:10px; }
+.lesson-heading>div:first-child>p:last-child { margin-bottom:0; color:var(--aige-muted); line-height:1.7; }
+.score-progress { min-width:90px; text-align:right; }
+.score-progress strong { display:block; font-size:30px; }
+.score-progress span { color:var(--aige-muted); font-size:12px; }
+.candidate-tabs { display:grid; grid-template-columns:repeat(5,1fr); border:1px solid var(--aige-line); border-bottom:0; background:#fff; }
+.candidate-tabs button { min-width:0; padding:15px 12px; border-right:1px solid var(--aige-line); background:#fff; color:var(--aige-muted); text-align:left; }
+.candidate-tabs button:last-child { border-right:0; }
+.candidate-tabs button.active { background:var(--aige-ink); color:#fff; }
+.candidate-tabs span,.candidate-tabs small { display:block; }
+.candidate-tabs span { margin-bottom:4px; font-size:11px; font-weight:500; opacity:.7; }
+.candidate-tabs small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; }
+.candidate-tabs b { display:inline-block; margin-top:7px; color:var(--aige-accent); font-size:11px; }
+.lesson-player { border:1px solid var(--aige-line); background:#fff; }
+.frame-wrap { position:relative; aspect-ratio:16/9; overflow:hidden; background:#0c0c0e; }
+.frame-wrap iframe { width:100%; height:100%; border:0; display:block; }
+.player-caption { display:flex; align-items:center; justify-content:space-between; gap:24px; padding:18px 20px; }
+.player-caption p { margin:5px 0 0; color:var(--aige-muted); font-size:12px; }
+.player-caption a { flex:none; color:var(--aige-accent); font-size:12px; text-decoration:none; }
+.lesson-form { margin-top:34px; }
+.score-list { border-top:1px solid var(--aige-line); }
+.score-item { display:grid; grid-template-columns:minmax(210px,1fr) auto 74px; align-items:center; gap:20px; min-height:76px; border-bottom:1px solid var(--aige-line); }
+.score-name { padding:0; background:transparent; color:var(--aige-ink); text-align:left; }
+.score-name span { display:inline-block; width:62px; color:var(--aige-muted); font-size:11px; font-weight:500; }
+.score-name strong { font-size:14px; }
+.score-buttons { display:flex; gap:5px; }
+.score-buttons button { width:34px; height:34px; padding:0; border:1px solid var(--aige-line); background:#fff; color:var(--aige-muted); }
+.score-buttons button.filled { border-color:var(--aige-accent); background:var(--aige-accent); color:#fff; }
+.score-value { color:var(--aige-muted); font-size:12px; text-align:right; }
+.ranking-panel { margin-top:28px; padding:24px; border:1px solid var(--aige-line); background:#fff; }
+.ranking-panel ol { margin:0; padding-left:24px; }
+.ranking-panel li { padding:8px 0 8px 5px; border-bottom:1px solid #eeeae2; }
+.ranking-panel li:last-child { border-bottom:0; }
+.ranking-panel li span { font-size:13px; }
+.ranking-panel li b { float:right; color:var(--aige-accent); font-size:12px; }
+@media(max-width:760px){.lesson-heading{align-items:flex-start;flex-direction:column}.score-progress{text-align:left}.candidate-tabs{display:flex;overflow:auto}.candidate-tabs button{min-width:130px}.score-item{grid-template-columns:1fr 62px;gap:10px;padding:16px 0}.score-buttons{grid-column:1/-1;grid-row:2}.score-buttons button{flex:1}.score-value{grid-column:2;grid-row:1}.player-caption{align-items:flex-start;flex-direction:column}.frame-wrap{aspect-ratio:16/10}}
+.result-section { margin-top:52px; }
+.result-section h2 { margin-bottom:6px; font-size:24px; }
+.result-ranking { margin:5px 0 0; padding:0; list-style:none; }
+.result-ranking li { display:flex; justify-content:space-between; gap:20px; padding:7px 0; border-bottom:1px solid #eeeae2; font-size:13px; }
+.result-ranking b { flex:none; }

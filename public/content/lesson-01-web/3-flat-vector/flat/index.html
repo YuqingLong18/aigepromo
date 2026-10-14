@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lesson 1 · What Is AI · Flat Vector</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --bg:#14163a; --navy:#232867; --navy2:#2e3480; --white:#ffffff; --muted:#aab0e6;
+  --yellow:#ffc93c; --orange:#ff8a3d; --coral:#ff5d73; --pink:#f25f9a; --teal:#2ed6b5; --cyan:#45c6ff; --purple:#8b6cff; --green:#7ed957;
+  --sans-zh:"Noto Sans SC",sans-serif; --sans-en:"Nunito","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-family:var(--sans-zh);color:var(--white);-webkit-font-smoothing:antialiased}
+.lang-en body{font-family:var(--sans-en)}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(ellipse 90% 80% at 50% 30%, #2a2d6e 0%, #1a1c4a 50%, #0e0f2b 100%)}
+#stars{position:absolute;inset:0}
+.scene{position:absolute;inset:0}
+.abs{position:absolute}
+.art{position:absolute}
+.art svg{display:block;width:100%;height:100%;overflow:visible}
+.tx{position:absolute;line-height:1.25;font-weight:700}
+.lang-en .tx{font-weight:800}
+.h{font-weight:900;letter-spacing:.01em}
+.lang-en .h{font-weight:900}
+.y{color:var(--yellow)} .c{color:var(--cyan)} .t{color:var(--teal)} .p{color:var(--pink)} .o{color:var(--orange)} .r{color:var(--coral)} .m{color:var(--muted)} .g{color:var(--green)} .pu{color:var(--purple)}
+.card{position:absolute;background:var(--navy);border-radius:32px;box-shadow:0 18px 0 rgba(8,9,30,.35)}
+.pill{display:inline-block;white-space:nowrap;padding:8px 26px;border-radius:999px;font-weight:800;font-size:28px}
+.badge{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 0 rgba(8,9,30,.35)}
+.badge svg{stroke:#fff;stroke-width:2.1}
+.photo{position:absolute;border:10px solid #fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 0 rgba(8,9,30,.4);background:#fff}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;font-size:21px;color:var(--muted);line-height:1.35;font-weight:600}
+#corner{position:absolute;left:56px;top:44px;display:flex;align-items:center;gap:16px;font-size:28px;font-weight:800;color:#fff}
+#corner .n{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#14163a}
+#subs{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;padding:0 120px}
+#subtext{font-size:38px;line-height:1.4;text-align:center;color:#fff;font-weight:700;max-width:1600px;
+  background:rgba(10,11,36,.78);padding:14px 36px;border-radius:26px}
+.lang-en #subtext{font-weight:700;font-size:37px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="stars" width="1920" height="1080"></canvas>
+  <div id="scenes"></div>
+  <div id="corner"><div class="n"></div><div class="l"></div></div>
+  <div id="subs"><div id="subtext"></div></div>
+</div>
+<script src="../common/vendor/gsap.min.js"></script>
+<script src="icons.js"></script>
+<script src="../common/beats.js"></script>
+<script src="../common/core.js"></script>
+<script src="scenes.js"></script>
+<script>
+document.body.offsetHeight;
+document.fonts.ready.then(() => new Promise(r => setTimeout(r, 50))).then(() => document.fonts.ready).then(() => {
+  requestAnimationFrame(() => { window.__seek(0); window.__ready = true; });
+});
+</script>
+<script src="../../player.js" data-audio="../audio" data-home="../../index.html"></script>
+</body>
+</html>

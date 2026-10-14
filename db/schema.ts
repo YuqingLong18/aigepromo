@@ -7,3 +7,12 @@ export const submissions = sqliteTable("submissions", {
   comment: text("comment").notNull().default(""),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
+
+export const courseRankings = sqliteTable("course_rankings", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  name: text("name").notNull(),
+  scores: text("scores").notNull(),
+  ranking: text("ranking").notNull(),
+  comment: text("comment").notNull().default(""),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});

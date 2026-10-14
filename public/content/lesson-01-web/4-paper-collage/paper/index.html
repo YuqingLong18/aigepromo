@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lesson 1 · What Is AI · Paper Collage</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --paper:#ebe1cd; --card:#f8f3e7; --ink:#1d1c1a; --ink2:#3b3833; --red:#d43f2a; --yel:#ffd23f; --blue:#2f5fa7; --teal:#2a8f84; --kraft:#c49a6c; --grey:#7a7468;
+  --head-zh:"Noto Sans SC",sans-serif; --head-en:"Oswald","Noto Sans SC",sans-serif;
+  --body-zh:"Noto Sans SC",sans-serif; --body-en:"Libre Franklin","Noto Sans SC",sans-serif;
+  --type-zh:"Noto Serif SC",serif; --type-en:"Courier Prime","Noto Serif SC",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+body{font-family:var(--body-zh);color:var(--ink);-webkit-font-smoothing:antialiased}
+.lang-en body{font-family:var(--body-en)}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--paper)}
+#grain{position:absolute;inset:0}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.scene{position:absolute;inset:0}
+.abs{position:absolute}
+.art{position:absolute}
+.art svg{display:block;width:100%;height:100%;overflow:visible}
+.mk{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible;pointer-events:none}
+.mk path{fill:none;stroke:var(--red);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.cutw{position:absolute;filter:drop-shadow(5px 9px 7px rgba(70,45,15,.30))}
+.cut{position:absolute;inset:0;background:var(--card)}
+.tape{position:absolute;width:150px;height:40px;background:rgba(240,232,200,.72);
+  clip-path:polygon(0 8%,4% 0,8% 12%,12% 2%,88% 0,92% 10%,96% 0,100% 8%,98% 50%,100% 92%,95% 100%,90% 88%,85% 100%,10% 98%,6% 88%,2% 100%,0 90%,3% 50%);
+  box-shadow:0 0 0 1px rgba(0,0,0,.02)}
+.tx{position:absolute;line-height:1.28;font-weight:600}
+.lang-zh .tx{font-weight:700}
+.h{font-family:var(--head-zh);font-weight:900;letter-spacing:.01em}
+.lang-en .h{font-family:var(--head-en);font-weight:700;text-transform:uppercase;letter-spacing:.005em}
+.type{font-family:var(--type-zh);font-weight:600}
+.lang-en .type{font-family:var(--type-en);font-weight:700}
+.strip{position:absolute;white-space:nowrap;background:var(--ink);color:#fbf8f0;font-family:var(--head-zh);font-weight:900;
+  padding:.08em .34em .1em;line-height:1.15;box-shadow:5px 7px 0 rgba(60,40,15,.22)}
+.lang-en .strip{font-family:var(--head-en);font-weight:700;text-transform:uppercase}
+.strip.red{background:var(--red);color:#fbf8f0} .strip.paper{background:#fbf8f0;color:var(--ink)} .strip.yel{background:var(--yel);color:var(--ink)} .strip.blue{background:var(--blue);color:#fbf8f0}
+.hl{background-image:linear-gradient(transparent 52%, rgba(255,210,63,.92) 52%, rgba(255,210,63,.92) 94%, transparent 94%);background-repeat:no-repeat;background-size:0% 100%;padding:0 .08em;margin:0 -.08em}
+.hl.b{background-image:linear-gradient(transparent 52%, rgba(120,175,255,.75) 52%, rgba(120,175,255,.75) 94%, transparent 94%)}
+.hl.r{background-image:linear-gradient(transparent 52%, rgba(240,120,100,.6) 52%, rgba(240,120,100,.6) 94%, transparent 94%)}
+.red{color:var(--red)} .blu{color:var(--blue)} .gry{color:var(--grey)} .tea{color:var(--teal)}
+.photo{position:absolute;background:#fbf8f0;padding:14px;filter:drop-shadow(5px 9px 7px rgba(70,45,15,.32))}
+.photo .im{position:relative;width:100%;height:100%;overflow:hidden}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.18) brightness(1.04) sepia(.18)}
+.photo .im::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(29,28,26,.55) 30%, transparent 34%);background-size:5px 5px;mix-blend-mode:multiply;opacity:.35}
+.photo.color img{filter:none} .photo.color .im::after{display:none}
+.cap{position:absolute;font-family:var(--type-zh);font-size:20px;color:var(--ink2);line-height:1.4;font-weight:600}
+.lang-en .cap{font-family:var(--type-en);font-weight:400;font-size:19px}
+.sticker{position:absolute;border-radius:50%;background:#fbf8f0;display:flex;align-items:center;justify-content:center;filter:drop-shadow(4px 7px 5px rgba(70,45,15,.3))}
+.sticker svg{stroke:var(--ink);stroke-width:1.7}
+.stamp{position:absolute;white-space:nowrap;border:7px solid var(--red);color:var(--red);font-family:var(--head-zh);font-weight:900;padding:.02em .3em;line-height:1.2;border-radius:10px;mix-blend-mode:multiply;opacity:.88}
+.lang-en .stamp{font-family:var(--head-en);font-weight:700;text-transform:uppercase}
+.scrap{position:absolute;white-space:nowrap;padding:.12em .45em;font-weight:700;filter:drop-shadow(3px 5px 3px rgba(70,45,15,.28))}
+#corner{position:absolute;left:52px;top:40px;display:flex;align-items:center;gap:0;font-size:26px}
+#corner .n{background:var(--red);color:#fbf8f0;font-family:var(--head-en);font-weight:700;padding:2px 14px;font-size:28px}
+#corner .l{background:var(--ink);color:#fbf8f0;padding:4px 16px;font-weight:700}
+.lang-en #corner .l{font-family:var(--head-en);text-transform:uppercase;font-weight:500;letter-spacing:.02em}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(90,60,25,.22) 100%)}
+#subs{position:absolute;left:0;right:0;bottom:34px;display:flex;justify-content:center;padding:0 120px}
+#subtext{font-size:37px;line-height:1.38;text-align:center;color:var(--ink);font-weight:700;max-width:1600px;
+  background:#fbf8f0;padding:12px 32px;box-shadow:5px 7px 0 rgba(60,40,15,.2)}
+.lang-en #subtext{font-weight:600;font-size:36px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="grain" width="1920" height="1080"></canvas>
+  <div id="cam"><div id="scenes"></div></div>
+  <div id="vig"></div>
+  <div id="corner"><div class="n"></div><div class="l"></div></div>
+  <div id="subs"><div id="subtext"></div></div>
+</div>
+<script src="../common/vendor/gsap.min.js"></script>
+<script src="icons.js"></script>
+<script src="../common/beats.js"></script>
+<script src="../common/core.js"></script>
+<script src="scenes.js"></script>
+<script>
+document.body.offsetHeight;
+document.fonts.ready.then(() => new Promise(r => setTimeout(r, 50))).then(() => document.fonts.ready).then(() => {
+  requestAnimationFrame(() => { window.__seek(0); window.__ready = true; });
+});
+</script>
+<script src="../../player.js" data-audio="../audio" data-home="../../index.html"></script>
+</body>
+</html>

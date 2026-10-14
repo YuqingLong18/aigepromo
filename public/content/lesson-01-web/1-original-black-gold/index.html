@@ -1,0 +1,100 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lesson 1 · What Is AI</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --bg:#0b0a08; --bg2:#15120c;
+  --gold:#d9b45a; --gold-hi:#f4dea0; --gold-lo:#9b7a33; --gold-dim:rgba(217,180,90,.35);
+  --ink:#f1e6c8; --muted:#a39374; --line:rgba(217,180,90,.28);
+  --serif-zh:"Noto Serif SC",serif; --sans-zh:"Noto Sans SC",sans-serif;
+  --serif-en:"Cormorant Garamond","Noto Serif SC",serif; --sans-en:"Source Sans 3","Noto Sans SC",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-variant-numeric:lining-nums;font-family:var(--sans-zh);color:var(--ink);-webkit-font-smoothing:antialiased}
+.lang-en body{font-family:var(--sans-en)}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;
+  background:radial-gradient(ellipse 75% 70% at 50% 42%, #1a160e 0%, #0e0c08 55%, #070605 100%)}
+#dust{position:absolute;inset:0}
+#vignette{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 85% 80% at 50% 45%, transparent 60%, rgba(0,0,0,.55) 100%)}
+.scene{position:absolute;inset:0;opacity:0}
+.abs{position:absolute}
+.fill{position:absolute;left:0;right:0;top:150px;bottom:200px;display:flex;align-items:center;justify-content:center}
+.center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.row{display:flex;align-items:center}
+.col{display:flex;flex-direction:column}
+
+/* typography */
+.serif{font-family:var(--serif-zh);font-weight:700}
+.lang-en .serif{font-family:var(--serif-en);font-weight:700}
+.gold{background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 55%,#b8913f 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.kicker{font-size:26px;letter-spacing:.32em;color:var(--gold);text-transform:uppercase;font-weight:500}
+.lang-en .kicker{letter-spacing:.18em;font-size:24px;font-weight:600}
+.muted{color:var(--muted)}
+.ink{color:var(--ink)}
+.hl{color:var(--gold-hi)}
+
+/* chrome */
+#chrome-top{position:absolute;left:72px;right:72px;top:44px;display:flex;justify-content:space-between;align-items:center;
+  font-size:22px;color:var(--muted);letter-spacing:.12em}
+.lang-en #chrome-top{letter-spacing:.06em}
+#chrome-top .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin:0 14px 3px}
+#progress{position:absolute;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));width:0}
+#subs{position:absolute;left:0;right:0;bottom:0;height:200px;
+  background:linear-gradient(180deg,rgba(7,6,5,0) 0%,rgba(7,6,5,.85) 45%,rgba(7,6,5,.95) 100%);
+  display:flex;align-items:center;justify-content:center;padding:40px 100px 20px}
+#subtext{font-size:42px;line-height:1.45;text-align:center;color:var(--ink);font-weight:500;
+  text-shadow:0 2px 12px rgba(0,0,0,.9);max-width:1720px;letter-spacing:.02em}
+.lang-en #subtext{font-size:40px;line-height:1.35;letter-spacing:0;font-weight:500}
+#subline{position:absolute;left:50%;bottom:162px;width:120px;height:1px;margin-left:-60px;background:var(--gold-dim)}
+
+/* components */
+.card{border:1.5px solid var(--line);background:linear-gradient(180deg,rgba(217,180,90,.07),rgba(217,180,90,.02));border-radius:22px}
+.ring{width:140px;height:140px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;
+  color:var(--gold);background:radial-gradient(circle,rgba(217,180,90,.14),rgba(217,180,90,0) 70%)}
+.ring svg{width:68px;height:68px;stroke-width:1.4}
+.ico svg{stroke-width:1.4}
+.chip{display:inline-block;padding:10px 26px;border:1.5px solid var(--gold-dim);border-radius:999px;font-size:30px;color:var(--gold-hi)}
+.frame{border:1.5px solid var(--gold-dim);padding:12px;background:rgba(0,0,0,.35);border-radius:6px}
+.frame img{display:block;width:100%;height:auto;border-radius:2px}
+.figcap{font-size:21px;color:var(--muted);margin-top:14px;line-height:1.4}
+.lang-en .figcap{font-size:20px}
+.hline{height:1.5px;background:linear-gradient(90deg,rgba(217,180,90,0),var(--gold),rgba(217,180,90,0))}
+.arrow{color:var(--gold);font-size:56px;line-height:1}
+
+/* section header */
+.sec-big{position:absolute;left:0;right:0;top:300px;text-align:center}
+.sec-num{font-variant-numeric:lining-nums;font-family:var(--serif-en);font-size:190px;font-weight:600;line-height:1;color:transparent;-webkit-text-stroke:2px var(--gold)}
+.sec-title{font-size:92px;margin-top:22px;line-height:1.15}
+.lang-en .sec-title{font-size:96px}
+.sec-small{position:absolute;left:96px;top:118px;display:flex;align-items:baseline;gap:22px}
+.sec-small .n{font-family:var(--serif-en);font-size:54px;font-weight:600;color:var(--gold)}
+.sec-small .t{font-size:40px}
+.lang-en .sec-small .t{font-size:44px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="dust" width="1920" height="1080"></canvas>
+  <div id="scenes"></div>
+  <div id="vignette"></div>
+  <div id="progress"></div>
+  <div id="chrome-top"><div id="chrome-l"></div><div id="chrome-r"></div></div>
+  <div id="subs"><div id="subtext"></div></div>
+</div>
+<script src="vendor/gsap.min.js"></script>
+<script src="icons.js"></script>
+<script src="beats.js"></script>
+<script src="engine.js"></script>
+<script src="scenes.js"></script>
+<script>
+document.fonts.ready.then(()=>{ requestAnimationFrame(()=>{ window.__seek(0); window.__ready = true; }); });
+</script>
+<script src="../player.js" data-audio="audio" data-home="../index.html"></script>
+</body>
+</html>

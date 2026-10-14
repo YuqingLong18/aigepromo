@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lesson 1 · What Is AI · Minimal Math</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --bg:#0c0c0e; --white:#ECECEC; --grey:#8a8a8a; --dim:#555;
+  --blue:#58C4DD; --teal:#5CD0B3; --green:#83C167; --yellow:#F7D96F; --gold:#F0AC5F; --red:#FC6255; --purple:#9A72AC; --pink:#D147BD;
+  --serif-en:"STIX Two Text","Noto Serif SC",serif; --serif-zh:"Noto Serif SC",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+body{font-family:var(--serif-zh);color:var(--white);-webkit-font-smoothing:antialiased;font-variant-ligatures:none}
+.lang-en body{font-family:var(--serif-en)}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+.scene{position:absolute;inset:0}
+.abs{position:absolute}
+svg.layer{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:visible}
+.mt{position:absolute;white-space:nowrap}
+.mt svg{display:block;overflow:visible}
+.mt .warm{position:absolute;opacity:0;pointer-events:none}
+.frame{position:absolute;border:2px solid var(--white);padding:0;background:#000}
+.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.cap{position:absolute;font-size:22px;color:var(--grey);line-height:1.35}
+.lang-en .cap{font-size:22px}
+.corner{position:absolute;left:70px;top:52px;font-size:30px;color:var(--grey);white-space:nowrap}
+.corner b{color:var(--white);font-weight:600;margin-right:16px}
+#subs{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:center;justify-content:center;padding:0 140px}
+#subtext{font-size:40px;line-height:1.4;text-align:center;color:var(--white);font-weight:500;max-width:1640px;
+  text-shadow:0 0 10px #000,0 0 22px #000,0 2px 4px #000}
+.lang-en #subtext{font-size:40px;font-weight:500}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scenes"></div>
+  <div id="subs"><div id="subtext"></div></div>
+</div>
+<script src="../common/vendor/gsap.min.js"></script>
+<script src="icons.js"></script>
+<script src="../common/beats.js"></script>
+<script src="../common/core.js"></script>
+<script src="scenes.js"></script>
+<script>
+document.body.offsetHeight;
+document.fonts.ready.then(() => new Promise(r => setTimeout(r, 50))).then(() => document.fonts.ready).then(() => {
+  runLayout();
+  requestAnimationFrame(() => { window.__seek(0); window.__ready = true; });
+});
+</script>
+<script src="../../player.js" data-audio="../audio" data-home="../../index.html"></script>
+</body>
+</html>
