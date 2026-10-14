@@ -43,13 +43,13 @@ export default function Home() {
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [activeTab, setActiveTab] = useState<(typeof tabs)[number]>("课程视频");
-  const [activeLesson, setActiveLesson] = useState(lessonCandidates[0].id);
+  const [activeLesson, setActiveLesson] = useState<(typeof lessonCandidates)[number]["id"]>(lessonCandidates[0].id);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [lessonComment, setLessonComment] = useState("");
-  const [activePromo, setActivePromo] = useState(promoCandidates[0].id);
+  const [activePromo, setActivePromo] = useState<(typeof promoCandidates)[number]["id"]>(promoCandidates[0].id);
   const [promoScores, setPromoScores] = useState<Record<string, number>>({});
   const [promoComment, setPromoComment] = useState("");
-  const [activeAutonomy, setActiveAutonomy] = useState(autonomyCandidates[0].id);
+  const [activeAutonomy, setActiveAutonomy] = useState<(typeof autonomyCandidates)[number]["id"]>(autonomyCandidates[0].id);
   const [autonomyScores, setAutonomyScores] = useState<Record<string, number>>({});
   const [autonomyComment, setAutonomyComment] = useState("");
   const [voiceChoices, setVoiceChoices] = useState<string[]>([]);

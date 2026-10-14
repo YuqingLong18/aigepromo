@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      INVITE_CODE: ${INVITE_CODE:?Set INVITE_CODE in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      ADMIN_CODE: ${ADMIN_CODE:?Set ADMIN_CODE in .env}
+      DATABASE_PATH: /data/aigepromo.sqlite
+    volumes:
+      - aige_data:/data
+
+volumes:
+  aige_data:

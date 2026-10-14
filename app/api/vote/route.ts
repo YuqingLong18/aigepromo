@@ -1,5 +1,4 @@
-import { getDb } from "../../../db";
-import { submissions } from "../../../db/schema";
+import { insertVoiceSubmission } from "../../../db";
 import { hasValidSession } from "../_auth";
 
 const validChoices = new Set([
@@ -18,6 +17,6 @@ export async function POST(request: Request) {
   if (!name || choices.length > validChoices.size || !choices.every((choice) => validChoices.has(choice)) || !hasFemale || !hasMale) {
     return Response.json({ error: "invalid" }, { status: 400 });
   }
-  await getDb().insert(submissions).values({ name, choice: JSON.stringify(choices), comment, createdAt: new Date() });
+  insertVoiceSubmission({ name, choice: JSON.stringify(choices), comment });
   return Response.json({ ok: true });
 }

@@ -1,53 +1,62 @@
-# Self-hosting notes
+# Linux self-hosting
 
-## Repository contents
+## Runtime
 
-Commit these files and directories:
+The production application is a standard Next.js Node server. It uses Node's built-in SQLite driver, so no database server or native npm database package is required.
 
-- `app/`, `db/`, `drizzle/`, `scripts/`, `build/`, `components/`, `hooks/`, and `lib/`
-- `public/`, including all HTML, audio, font, JavaScript, and other media used by the review screens
-- `package.json` and `package-lock.json`
-- framework and build configuration such as `next.config.ts`, `drizzle.config.ts`, `eslint.config.mjs`, `postcss.config.mjs`, `tsconfig.json`, `vite.config.ts`, and `cloudflare-env.d.ts`
-- `.env.example`, `.gitignore`, and `.npmrc`
+Requirements:
 
-Do not commit:
+- Node.js 22.13 or newer, or Docker with Compose
+- a persistent writable directory for the SQLite database
+- a TLS reverse proxy such as Nginx or Caddy
+- enough disk space for the repository's roughly 104 MB of static media
 
-- `.dev.vars`, `.env`, or any other file containing real secrets
-- `node_modules/`, `dist/`, `.next/`, `.vinext/`, `.wrangler/`, or `.sites-runtime/`
-- deployment archives such as `aigepromo-site-v6.tar.gz`
-- local database state, logs, editor files, and OS metadata
+## Files to commit
 
-The `public/` directory is about 104 MB and is required at runtime. Its largest file is about 6.6 MB, so the current files fit normal Git hosting limits without Git LFS. If the media library grows substantially, move it to object storage and keep a manifest or URLs in Git.
+Commit the application source, `public/`, `package.json`, `package-lock.json`, `Dockerfile`, `compose.yaml`, `.dockerignore`, `.env.example`, and configuration files.
 
-## Secrets
+Do not commit `.env`, `.env.local`, `.dev.vars`, `data/`, build output, dependencies, deployment archives, or database backups. Reviewer submissions belong in the SQLite database and should be backed up separately.
 
-Set these values in the server or deployment platform's secret manager:
+## Environment
 
-```dotenv
-INVITE_CODE=replace-with-a-private-invite-code
-SESSION_SECRET=replace-with-at-least-32-random-bytes
-ADMIN_CODE=replace-with-a-private-results-code
-```
+The server requires:
 
-Generate the session secret with a cryptographically secure generator, for example:
+| Variable | Purpose |
+| --- | --- |
+| `INVITE_CODE` | Code reviewers enter before accessing the site |
+| `SESSION_SECRET` | HMAC key for signed session cookies; use at least 32 random bytes |
+| `ADMIN_CODE` | Code used to view `/results` |
+| `DATABASE_PATH` | SQLite path; defaults to `./data/aigepromo.sqlite` |
+| `PORT` | HTTP port; defaults to `3000` |
+
+Secrets are read only on the server and are not included in the browser bundle.
+
+## Docker deployment
+
+1. Copy `.env.example` to `.env` and set the three secrets.
+2. Run `docker compose up -d --build`.
+3. Put Nginx or Caddy in front of `127.0.0.1:3000` and enable HTTPS.
+4. Back up the `aige_data` volume regularly. Stop the application before directly copying the SQLite files, or use SQLite's online backup mechanism.
+
+The container runs as an unprivileged user and stores SQLite data in the `/data` volume. The application enables SQLite WAL mode and a busy timeout. This setup is intended for one application instance. Multiple replicas should use a shared server database such as PostgreSQL instead of one SQLite file.
+
+## Direct Node deployment
 
 ```sh
-openssl rand -hex 32
+npm ci
+npm run build
+mkdir -p /var/lib/aigepromo
+DATABASE_PATH=/var/lib/aigepromo/aigepromo.sqlite \
+INVITE_CODE=... \
+SESSION_SECRET=... \
+ADMIN_CODE=... \
+npm start
 ```
 
-Never bake these values into a container image, source archive, or Git commit. The previously tracked `.dev.vars` values must be treated as exposed and rotated before a new deployment.
+Run the process under systemd, another process supervisor, or a container restart policy. Do not expose port 3000 directly to the public internet; proxy it through a TLS-enabled web server.
 
-## Runtime choice
+## Existing hosted data
 
-The current application is built for the Cloudflare Workers runtime and stores submissions in Cloudflare D1. It imports `cloudflare:workers` directly, so it is not currently a generic Node.js application that can be copied to a VPS and started with `node`.
+The previous hosted version used Cloudflare D1. Deploying this repository creates a new empty SQLite database. Existing D1 responses are not copied automatically; export and import them separately if they need to be preserved.
 
-There are two practical deployment paths:
-
-1. **Your own Cloudflare account:** keep the existing Worker and D1 design. Create a D1 database, apply all SQL migrations in `drizzle/` in filename order, bind it as `DB`, set the three secrets above, build, and deploy the Worker. This requires the least application change.
-2. **Your own Linux server or container:** add a Node deployment target and replace the D1 adapter in `db/index.ts` with SQLite or PostgreSQL. Persist the database outside the container, then run the generated Node server behind a TLS reverse proxy. This is a code migration; the current `npm start` command is a local Wrangler preview and should not be used as a production server.
-
-Back up the production database separately. Database contents and reviewer submissions do not belong in Git.
-
-## Platform-specific files
-
-`.openai/hosting.json` and the Sites helper code are needed only for the existing ChatGPT Sites deployment. Keep them tracked while that deployment remains in use. A dedicated self-host-only fork can remove them after its own runtime configuration is complete.
+The previously tracked `.dev.vars` file remains present in older Git history. Rotate all three secret values before publishing this repository or deploying it to a new server.

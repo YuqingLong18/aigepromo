@@ -1,0 +1,14 @@
+.git
+.github
+.next
+.vinext
+.wrangler
+.sites-runtime
+data
+dist
+node_modules
+*.tar.gz
+.env*
+.dev.vars
+npm-debug.log*
+.DS_Store

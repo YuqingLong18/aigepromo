@@ -38,6 +38,7 @@ yarn-error.log*
 
 # typescript
 next-env.d.ts
+/tsconfig.tsbuildinfo
 
 # Maintained Vite plugin and worker sources.
 !/build/
@@ -57,3 +58,4 @@ next-env.d.ts
 /outputs/
 /work/
 /aigepromo-site*.tar.gz
+/data/
