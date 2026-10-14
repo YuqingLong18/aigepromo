@@ -18,6 +18,11 @@ const autonomyCandidates = [
   { id: "wrong-answer", label: "B2", group: "科普三部", style: "你为什么会相信那个错的答案", detail: "问题驱动的科普风格", url: "/content/cognitive-autonomy/science-pop-html/B-wrong-answer.html" },
   { id: "two-red-books", label: "B3", group: "科普三部", style: "两本红皮书", detail: "纪录片式解说风格", url: "/content/cognitive-autonomy/science-pop-html/C-two-red-books.html" },
 ] as const;
+const promoCandidates = [
+  { id: "keynote", label: "方案 A", style: "Keynote 粒子", detail: "白色背景、粒子与大字排版", url: "/content/promo-vid/A-keynote/?play" },
+  { id: "dot", label: "方案 B", style: "圆点叙事", detail: "渐变圆点串联学校、世界与 AIGE", url: "/content/promo-vid/B-dot-zh/?play" },
+  { id: "blocks", label: "方案 C", style: "积木构建", detail: "柔和积木与空间运动组成 AIGE", url: "/content/promo-vid/C-blocks-zh/?play" },
+] as const;
 const voices = [
   { id: "steady", label: "A · 沉稳叙事", note: "克制、可信，适合课程讲解" },
   { id: "warm", label: "B · 自然亲和", note: "松弛、有温度，接近日常交流" },
@@ -33,6 +38,9 @@ export default function Home() {
   const [activeLesson, setActiveLesson] = useState(lessonCandidates[0].id);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [lessonComment, setLessonComment] = useState("");
+  const [activePromo, setActivePromo] = useState(promoCandidates[0].id);
+  const [promoScores, setPromoScores] = useState<Record<string, number>>({});
+  const [promoComment, setPromoComment] = useState("");
   const [activeAutonomy, setActiveAutonomy] = useState(autonomyCandidates[0].id);
   const [autonomyScores, setAutonomyScores] = useState<Record<string, number>>({});
   const [autonomyComment, setAutonomyComment] = useState("");
@@ -54,6 +62,8 @@ export default function Home() {
   const ranking = useMemo(() => lessonCandidates.filter((item) => scores[item.id]).slice().sort((a, b) => (scores[b.id] - scores[a.id]) || lessonCandidates.indexOf(a) - lessonCandidates.indexOf(b)), [scores]);
   const selectedAutonomy = autonomyCandidates.find((item) => item.id === activeAutonomy) ?? autonomyCandidates[0];
   const autonomyRanking = useMemo(() => autonomyCandidates.filter((item) => autonomyScores[item.id]).slice().sort((a, b) => (autonomyScores[b.id] - autonomyScores[a.id]) || autonomyCandidates.indexOf(a) - autonomyCandidates.indexOf(b)), [autonomyScores]);
+  const selectedPromo = promoCandidates.find((item) => item.id === activePromo) ?? promoCandidates[0];
+  const promoRanking = useMemo(() => promoCandidates.filter((item) => promoScores[item.id]).slice().sort((a, b) => (promoScores[b.id] - promoScores[a.id]) || promoCandidates.indexOf(a) - promoCandidates.indexOf(b)), [promoScores]);
 
   async function enter(e: FormEvent) {
     e.preventDefault(); setBusy(true); setMessage("");
@@ -83,6 +93,14 @@ export default function Home() {
     setBusy(false); setMessage(res.ok ? "认知自治视频评分已记录，谢谢。" : "提交失败，请稍后再试。");
   }
 
+  async function submitPromoRanking(e: FormEvent) {
+    e.preventDefault();
+    if (Object.keys(promoScores).length !== promoCandidates.length) { setMessage("请先为三个推广视频全部评分。"); return; }
+    setBusy(true); setMessage("");
+    const res = await fetch("/api/promo-ranking", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name, scores: promoScores, ranking: promoRanking.map((item) => item.id), comment: promoComment }) });
+    setBusy(false); setMessage(res.ok ? "推广视频评分已记录，谢谢。" : "提交失败，请稍后再试。");
+  }
+
   async function submitChoice(e: FormEvent) {
     e.preventDefault();
     if (!choice) { setMessage("请先选择一种配音风格。"); return; }
@@ -110,7 +128,17 @@ export default function Home() {
           <div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交课程评分"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div>
         </form>
       </div>}
-      {activeTab === "推广视频" && <div className="placeholder"><div className="placeholder-number">02</div><div><p className="eyebrow">推广视频</p><h2>内容即将放入这里</h2><p>已为你预留完整展示区域。收到 HTML 后可直接接入。</p></div></div>}
+      {activeTab === "推广视频" && <div className="lesson-review promo-review">
+        <div className="lesson-heading"><div><p className="eyebrow">PROMO VIDEO / 三个方案</p><h2>AIGE 推广视频评审</h2><p>依次观看三个版本，并按个人喜好为每个方案打 1–5 分。系统会自动生成你的排序。</p></div><div className="score-progress"><strong>{Object.keys(promoScores).length}/3</strong><span>已评分</span></div></div>
+        <div className="candidate-tabs three-tabs">{promoCandidates.map((item) => <button key={item.id} className={activePromo === item.id ? "active" : ""} onClick={() => setActivePromo(item.id)}><span>{item.label}</span><small>{item.style}</small>{promoScores[item.id] && <b>{promoScores[item.id]} 分</b>}</button>)}</div>
+        <div className="lesson-player"><div className="frame-wrap"><iframe key={selectedPromo.id} src={selectedPromo.url} title={`${selectedPromo.label} ${selectedPromo.style}`} allow="autoplay; fullscreen" allowFullScreen /></div><div className="player-caption"><div><strong>{selectedPromo.label} · {selectedPromo.style}</strong><p>{selectedPromo.detail}</p></div><a href={selectedPromo.url} target="_blank" rel="noreferrer">新窗口观看 ↗</a></div></div>
+        <form className="lesson-form" onSubmit={submitPromoRanking}>
+          <div className="score-list">{promoCandidates.map((item) => <div className="score-item" key={item.id}><button type="button" className="score-name" onClick={() => { setActivePromo(item.id); document.querySelector(".promo-review")?.scrollIntoView({ behavior: "smooth" }); }}><span>{item.label}</span><strong>{item.style}</strong></button><div className="score-buttons" aria-label={`${item.label}评分`}>{[1,2,3,4,5].map((value) => <button type="button" key={value} className={(promoScores[item.id] ?? 0) >= value ? "filled" : ""} aria-label={`${value}分`} onClick={() => setPromoScores((current) => ({ ...current, [item.id]: value }))}>{value}</button>)}</div><span className="score-value">{promoScores[item.id] ? `${promoScores[item.id]} 分` : "待评分"}</span></div>)}</div>
+          <div className="ranking-panel"><p className="eyebrow">你的当前排序</p>{promoRanking.length ? <ol>{promoRanking.map((item) => <li key={item.id}><span>{item.label} · {item.style}</span><b>{promoScores[item.id]} 分</b></li>)}</ol> : <p className="muted">评分后将在这里显示排序。</p>}</div>
+          <label className="comment-label" htmlFor="promo-comment">补充建议 <span>选填</span></label><textarea id="promo-comment" value={promoComment} onChange={(e) => setPromoComment(e.target.value)} maxLength={500} placeholder="你喜欢或不喜欢哪些画面、节奏或信息表达？" />
+          <div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交推广视频评分"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div>
+        </form>
+      </div>}
       {activeTab === "认知自治" && <div className="lesson-review autonomy-review">
         <div className="lesson-heading"><div><p className="eyebrow">COGNITIVE AUTONOMY / 六个方案</p><h2>认知自治视频评审</h2><p>两组共六个中文版本。依次观看，并按个人喜好为每个方案打 1–5 分。</p></div><div className="score-progress"><strong>{Object.keys(autonomyScores).length}/6</strong><span>已评分</span></div></div>
         <div className="candidate-tabs six-tabs">{autonomyCandidates.map((item) => <button key={item.id} className={activeAutonomy === item.id ? "active" : ""} onClick={() => setActiveAutonomy(item.id)}><span>{item.group} · {item.label}</span><small>{item.style}</small>{autonomyScores[item.id] && <b>{autonomyScores[item.id]} 分</b>}</button>)}</div>
