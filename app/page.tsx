@@ -24,10 +24,18 @@ const promoCandidates = [
   { id: "blocks", label: "方案 C", style: "积木构建", detail: "柔和积木与空间运动组成 AIGE", url: "/content/promo-vid/C-blocks-zh/?play" },
 ] as const;
 const voices = [
-  { id: "steady", label: "A · 沉稳叙事", note: "克制、可信，适合课程讲解" },
-  { id: "warm", label: "B · 自然亲和", note: "松弛、有温度，接近日常交流" },
-  { id: "clear", label: "C · 清晰专业", note: "节奏明确，信息传达效率高" },
-  { id: "bright", label: "D · 年轻活力", note: "轻快、有感染力，适合推广内容" },
+  { id: "zf_xiaoxiao", label: "zf_xiaoxiao", gender: "女声", note: "标准普通话，清晰全面" },
+  { id: "zf_xiaoyi", label: "zf_xiaoyi", gender: "女声", note: "音色较高，更年轻" },
+  { id: "zf_xiaobei", label: "zf_xiaobei", gender: "女声", note: "柔和，语速较慢" },
+  { id: "zf_026", label: "zf_026", gender: "女声", note: "音高变化丰富，节奏均匀" },
+  { id: "zf_084", label: "zf_084", gender: "女声", note: "明亮，音色较高" },
+  { id: "zm_yunxi", label: "zm_yunxi", gender: "男声", note: "年轻，有活力" },
+  { id: "zm_yunyang", label: "zm_yunyang", gender: "男声", note: "更低沉、富表现力，略带播音感" },
+  { id: "zm_yunjian", label: "zm_yunjian", gender: "男声", note: "中音，精力充沛" },
+  { id: "zm_yunxia", label: "zm_yunxia", gender: "男声", note: "少年感，适合角色声音" },
+  { id: "zm_031", label: "zm_031", gender: "男声", note: "温暖、低沉" },
+  { id: "zm_057", label: "zm_057", gender: "男声", note: "音高变化活跃，中低音" },
+  { id: "zm_016", label: "zm_016", gender: "男声", note: "轻盈，表现活跃" },
 ] as const;
 
 export default function Home() {
@@ -150,7 +158,7 @@ export default function Home() {
           <div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交认知自治评分"}</button>{message && <p className={message.includes("已记录") ? "success" : "error"} role="status">{message}</p>}</div>
         </form>
       </div>}
-      {activeTab === "配音挑选" && <div className="audition"><div className="intro"><p className="eyebrow">VOICE AUDITION</p><h2>请选择你最喜欢的配音风格</h2><p>试听素材接入后，每个候选卡片会显示播放器。现在可以先完成选择和意见提交。</p></div><form onSubmit={submitChoice}><div className="voice-grid">{voices.map((voice) => <label key={voice.id} className={`voice-card ${choice === voice.id ? "selected" : ""}`}><input type="radio" name="voice" value={voice.id} checked={choice === voice.id} onChange={() => setChoice(voice.id)} /><span className="radio-mark" /><strong>{voice.label}</strong><small>{voice.note}</small><span className="audio-placeholder">试听文件待上传</span></label>)}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：语速可以再慢一点，情绪再克制一些……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
+      {activeTab === "配音挑选" && <div className="audition voice-audition"><div className="intro"><p className="eyebrow">CHINESE VOICE AUDITION / 12 位候选人</p><h2>试听并选择你最喜欢的声音</h2><p>试听页包含 5 位女声和 7 位男声。点击每段录音播放，完成试听后在下方选择一位候选人。</p></div><div className="voice-audition-embed"><iframe src="/content/chinese_voice_auditions/chinese_voice_auditions.html" title="中文配音候选人试听" allow="autoplay" /></div><form onSubmit={submitChoice}><p className="choice-heading">选择你最喜欢的声音</p><div className="voice-candidate-grid">{voices.map((voice) => <label key={voice.id} className={`voice-pick-card ${choice === voice.id ? "selected" : ""}`}><input type="radio" name="voice" value={voice.id} checked={choice === voice.id} onChange={() => setChoice(voice.id)} /><span className="radio-mark" /><span className="voice-pick-copy"><strong>{voice.label}</strong><small>{voice.gender} · {voice.note}</small></span></label>)}</div><label className="comment-label" htmlFor="comment">补充建议 <span>选填</span></label><textarea id="comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} placeholder="比如：我喜欢这个声音的自然感，但语速可以再慢一点……" /><div className="submit-row"><button disabled={busy}>{busy ? "提交中…" : "提交配音选择"}</button>{message && <p className={message.startsWith("已") ? "success" : "error"} role="status">{message}</p>}</div></form></div>}
     </section>
     <footer>仅供内部评审 · 所有选择将被记录</footer>
   </main>;

@@ -2,7 +2,10 @@ import { getDb } from "../../../db";
 import { submissions } from "../../../db/schema";
 import { hasValidSession } from "../_auth";
 
-const choices = new Set(["steady", "warm", "clear", "bright"]);
+const choices = new Set([
+  "zf_xiaoxiao", "zf_xiaoyi", "zf_xiaobei", "zf_026", "zf_084",
+  "zm_yunxi", "zm_yunyang", "zm_yunjian", "zm_yunxia", "zm_031", "zm_057", "zm_016",
+]);
 
 export async function POST(request: Request) {
   if (!(await hasValidSession(request))) return Response.json({ error: "unauthorized" }, { status: 401 });

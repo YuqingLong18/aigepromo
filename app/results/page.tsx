@@ -6,7 +6,11 @@ type VoiceRow = { id:number; name:string; choice:string; comment:string; created
 type CourseRow = { id:number; name:string; scores:string; ranking:string; comment:string; createdAt:string };
 type AutonomyRow = CourseRow;
 type PromoRow = CourseRow;
-const voiceNames: Record<string,string> = { steady:"A · 沉稳叙事", warm:"B · 自然亲和", clear:"C · 清晰专业", bright:"D · 年轻活力" };
+const voiceNames: Record<string,string> = {
+  zf_xiaoxiao:"zf_xiaoxiao · 女声", zf_xiaoyi:"zf_xiaoyi · 女声", zf_xiaobei:"zf_xiaobei · 女声", zf_026:"zf_026 · 女声", zf_084:"zf_084 · 女声",
+  zm_yunxi:"zm_yunxi · 男声", zm_yunyang:"zm_yunyang · 男声", zm_yunjian:"zm_yunjian · 男声", zm_yunxia:"zm_yunxia · 男声", zm_031:"zm_031 · 男声", zm_057:"zm_057 · 男声", zm_016:"zm_016 · 男声",
+  steady:"A · 沉稳叙事（旧版）", warm:"B · 自然亲和（旧版）", clear:"C · 清晰专业（旧版）", bright:"D · 年轻活力（旧版）",
+};
 const courseNames: Record<string,string> = { "black-gold":"方案 1 · 黑金原版", "minimal-math":"方案 2 · 极简数学", "flat-vector":"方案 3 · 扁平矢量", "paper-collage":"方案 4 · 纸张拼贴", "voiced-minimal":"方案 5 · 极简数学配音版" };
 const autonomyNames: Record<string,string> = { dots:"A1 · 句号，由你落下", blocks:"A2 · 积木", lines:"A3 · 顺着线，问下去", "model-mirror":"B1 · 一个模型，照见你的思考", "wrong-answer":"B2 · 你为什么会相信那个错的答案", "two-red-books":"B3 · 两本红皮书" };
 const promoNames: Record<string,string> = { keynote:"方案 A · Keynote 粒子", dot:"方案 B · 圆点叙事", blocks:"方案 C · 积木构建" };
