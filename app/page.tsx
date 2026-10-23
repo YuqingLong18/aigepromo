@@ -2,8 +2,9 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Slider } from "@/components/ui/slider";
+import { CourseDemoTab } from "@/components/course-demo-tab";
 
-const tabs = ["课程视频", "推广视频", "认知自治", "配音挑选", "视频时长"] as const;
+const tabs = ["课程展示", "课程视频", "推广视频", "认知自治", "配音挑选", "视频时长"] as const;
 const lessonCandidates = [
   { id: "black-gold", label: "方案 1", style: "黑金原版", detail: "黑色背景、金色文字，只有音效", url: "/content/lesson-01-web/1-original-black-gold/index.html?lang=zh" },
   { id: "minimal-math", label: "方案 2", style: "极简数学", detail: "近黑画布、白色衬线字、自绘线条", url: "/content/lesson-01-web/2-minimal-math/math/index.html?lang=zh" },
@@ -45,7 +46,7 @@ export default function Home() {
   const [stage, setStage] = useState<"loading" | "gate" | "name" | "site">("loading");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
-  const [activeTab, setActiveTab] = useState<(typeof tabs)[number]>("课程视频");
+  const [activeTab, setActiveTab] = useState<(typeof tabs)[number]>("课程展示");
   const [activeLesson, setActiveLesson] = useState<(typeof lessonCandidates)[number]["id"]>(lessonCandidates[0].id);
   const [scores, setScores] = useState<Record<string, number>>({});
   const [lessonComment, setLessonComment] = useState("");
@@ -155,6 +156,7 @@ export default function Home() {
     <header className="topbar"><a className="brand" href="#">AIGE <span>内容评审</span></a><div className="person"><span className="dot" />{greeting}</div></header>
     <nav className="tabs" aria-label="内容分类">{tabs.map((tab) => <button key={tab} className={activeTab === tab ? "active" : ""} onClick={() => { setActiveTab(tab); setMessage(""); }}>{tab}</button>)}</nav>
     <section className="content">
+      {activeTab === "课程展示" && <CourseDemoTab name={name} />}
       {activeTab === "课程视频" && <div className="lesson-review">
         <div className="lesson-heading"><div><p className="eyebrow">LESSON 01 / 五个方案</p><h2>第一节：什么是人工智能</h2><p>依次观看五个版本，并按个人喜好为每个方案打 1–5 分。系统会自动生成你的排序。</p></div><div className="score-progress"><strong>{Object.keys(scores).length}/5</strong><span>已评分</span></div></div>
         <div className="candidate-tabs">{lessonCandidates.map((item) => <button key={item.id} className={activeLesson === item.id ? "active" : ""} onClick={() => setActiveLesson(item.id)}><span>{item.label}</span><small>{item.style}</small>{scores[item.id] && <b>{scores[item.id]} 分</b>}</button>)}</div>
