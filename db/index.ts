@@ -48,6 +48,14 @@ const schema = `
   CREATE INDEX IF NOT EXISTS demo_feedback_items_parent ON demo_feedback_items(feedback_id, position);
 `;
 
+// columns added after the first 课程展示 round; existing databases get them on first use
+const addedColumns: Array<[table: string, column: string, type: string]> = [
+  ["demo_feedback", "verdict", "TEXT NOT NULL DEFAULT ''"],
+  ["demo_feedback", "comment", "TEXT NOT NULL DEFAULT ''"],
+  ["demo_feedback", "video_version", "TEXT NOT NULL DEFAULT ''"],
+  ["demo_feedback_items", "category", "TEXT NOT NULL DEFAULT ''"],
+];
+
 const globalForDb = globalThis as typeof globalThis & { aigeDb?: DatabaseSync };
 
 export function getDb() {
@@ -57,23 +65,28 @@ export function getDb() {
   const db = new DatabaseSync(databasePath);
   db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
   db.exec(schema);
+  for (const [table, column, type] of addedColumns) {
+    const columns = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+    if (!columns.some((c) => c.name === column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
   globalForDb.aigeDb = db;
   return db;
 }
 
 const now = () => Math.floor(Date.now() / 1000);
 
-// 课程展示: one submission per reviewer per video, holding any number of {time, suggestion} items
-export type DemoFeedbackItem = { timeSec: number; suggestion: string };
-export type DemoFeedback = { id: number; name: string; videoId: string; items: DemoFeedbackItem[]; createdAt: string };
+// 课程展示: one submission per reviewer per lesson: an overall verdict, an optional comment and any number of timed suggestions
+export type DemoFeedbackItem = { timeSec: number; category: string; suggestion: string };
+export type DemoFeedback = { id: number; name: string; videoId: string; verdict: string; comment: string; videoVersion: string; items: DemoFeedbackItem[]; createdAt: string };
 
-export function insertDemoFeedback(input: { name: string; videoId: string; items: DemoFeedbackItem[] }) {
+export function insertDemoFeedback(input: { name: string; videoId: string; verdict: string; comment: string; videoVersion: string; items: DemoFeedbackItem[] }) {
   const db = getDb();
   db.exec("BEGIN");
   try {
-    const { lastInsertRowid } = db.prepare("INSERT INTO demo_feedback (name, video_id, created_at) VALUES (?, ?, ?)").run(input.name, input.videoId, now());
-    const item = db.prepare("INSERT INTO demo_feedback_items (feedback_id, position, time_sec, suggestion) VALUES (?, ?, ?, ?)");
-    input.items.forEach((it, i) => item.run(lastInsertRowid, i, it.timeSec, it.suggestion));
+    const { lastInsertRowid } = db.prepare("INSERT INTO demo_feedback (name, video_id, verdict, comment, video_version, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .run(input.name, input.videoId, input.verdict, input.comment, input.videoVersion, now());
+    const item = db.prepare("INSERT INTO demo_feedback_items (feedback_id, position, time_sec, category, suggestion) VALUES (?, ?, ?, ?, ?)");
+    input.items.forEach((it, i) => item.run(lastInsertRowid, i, it.timeSec, it.category, it.suggestion));
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");
@@ -81,17 +94,26 @@ export function insertDemoFeedback(input: { name: string; videoId: string; items
   }
 }
 
-export function listDemoFeedback(limit = 2000): DemoFeedback[] {
+export function listDemoFeedback(limit = 5000): DemoFeedback[] {
   const db = getDb();
-  const rows = db.prepare("SELECT id, name, video_id, created_at FROM demo_feedback ORDER BY created_at DESC, id DESC LIMIT ?").all(limit) as Array<Record<string, unknown>>;
-  const items = db.prepare("SELECT feedback_id, time_sec, suggestion FROM demo_feedback_items ORDER BY feedback_id, position").all() as Array<Record<string, unknown>>;
+  const rows = db.prepare("SELECT id, name, video_id, verdict, comment, video_version, created_at FROM demo_feedback ORDER BY created_at DESC, id DESC LIMIT ?").all(limit) as Array<Record<string, unknown>>;
+  const items = db.prepare("SELECT feedback_id, time_sec, category, suggestion FROM demo_feedback_items ORDER BY feedback_id, position").all() as Array<Record<string, unknown>>;
   const byParent = new Map<number, DemoFeedbackItem[]>();
   for (const it of items) {
     const key = Number(it.feedback_id);
     if (!byParent.has(key)) byParent.set(key, []);
-    byParent.get(key)!.push({ timeSec: Number(it.time_sec), suggestion: String(it.suggestion) });
+    byParent.get(key)!.push({ timeSec: Number(it.time_sec), category: String(it.category), suggestion: String(it.suggestion) });
   }
-  return rows.map((row) => ({ id: Number(row.id), name: String(row.name), videoId: String(row.video_id), items: byParent.get(Number(row.id)) ?? [], createdAt: new Date(Number(row.created_at) * 1000).toISOString() }));
+  return rows.map((row) => ({
+    id: Number(row.id), name: String(row.name), videoId: String(row.video_id), verdict: String(row.verdict), comment: String(row.comment),
+    videoVersion: String(row.video_version), items: byParent.get(Number(row.id)) ?? [], createdAt: new Date(Number(row.created_at) * 1000).toISOString(),
+  }));
+}
+
+// how many times this reviewer has sent feedback on each lesson, for the ✓ marks in the lesson list
+export function demoFeedbackCounts(name: string): Record<string, number> {
+  const rows = getDb().prepare("SELECT video_id, COUNT(*) AS n FROM demo_feedback WHERE name = ? GROUP BY video_id").all(name) as Array<Record<string, unknown>>;
+  return Object.fromEntries(rows.map((r) => [String(r.video_id), Number(r.n)]));
 }
 
 export function insertVoiceSubmission(input: Omit<VoiceSubmission, "id" | "createdAt">) {

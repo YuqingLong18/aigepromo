@@ -12,3 +12,4 @@ node_modules
 .dev.vars
 npm-debug.log*
 .DS_Store
+media

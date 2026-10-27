@@ -9,8 +9,10 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
       ADMIN_CODE: ${ADMIN_CODE:?Set ADMIN_CODE in .env}
       DATABASE_PATH: /data/aigepromo.sqlite
+      MEDIA_DIR: /media
     volumes:
       - aige_data:/data
+      - ./media:/media:ro
 
 volumes:
   aige_data:

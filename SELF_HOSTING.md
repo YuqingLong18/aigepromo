@@ -9,7 +9,7 @@ Requirements:
 - Node.js 22.13 or newer, or Docker with Compose
 - a persistent writable directory for the SQLite database
 - a TLS reverse proxy such as Nginx or Caddy
-- enough disk space for the repository's roughly 104 MB of static media
+- enough disk space for the repository's static media plus about 0.8 GB of lesson videos in `media/` (copied with `scripts/push-media.sh`)
 
 ## Files to commit
 
@@ -28,6 +28,7 @@ The server requires:
 | `ADMIN_CODE` | Code used to view `/results` |
 | `DATABASE_PATH` | SQLite path; defaults to `./data/aigepromo.sqlite` |
 | `PORT` | HTTP port; defaults to `3000` |
+| `MEDIA_DIR` | Folder holding `lessons/<id>.mp4` and posters; defaults to `./media` (not in git, see README) |
 
 Secrets are read only on the server and are not included in the browser bundle.
 

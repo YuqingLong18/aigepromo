@@ -31,6 +31,20 @@ openssl rand -hex 32
 
 访问 `http://localhost:3000`。评审结果位于 `/results`。
 
+## 课程视频（课程展示）
+
+课程展示页按「学段 → 章节 → 课」列出 ai-literacy-zh 项目里全部做好的课程视频（目前 124 课，约 342 分钟）。
+视频不进 git：`scripts/sync-lessons.mjs` 把 1080p 母版重新压成 720p（约 2.5 MB/分钟，全部约 0.8 GB）放进 `media/lessons/`，
+并更新 `lib/lessons.json`（课程目录，需要提交）。只有母版比网页版新的课才会重新压缩。
+
+```sh
+node scripts/sync-lessons.mjs ../ai-literacy-zh      # 压缩新的或改过的课，更新目录
+bash scripts/push-media.sh user@host:/srv/aigepromo  # 只上传有变化的视频
+```
+
+然后照常提交并部署代码（`lib/lessons.json` 要和服务器上的视频一致）。视频由应用从 `MEDIA_DIR`（默认 `./media`）读取，
+只有输入过邀请码的评审者能看到。评审意见按课保存：总体评价、整体意见、带时间点和问题类型的修改建议，以及当时的视频版本日期。
+
 ## 生产构建
 
 ```sh

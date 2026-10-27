@@ -4,6 +4,13 @@ server {
 
     client_max_body_size 10m;
 
+    # Optional: let Nginx serve the lesson videos itself (faster seeking, less work for Node). Without this block the app
+    # serves them from MEDIA_DIR and checks the reviewer's session; with it the files skip the invite-code check.
+    # location /media/lessons/ {
+    #     alias /srv/aigepromo/media/lessons/;
+    #     add_header Cache-Control "private, max-age=3600";
+    # }
+
     location / {
         proxy_pass http://127.0.0.1:3040;
         proxy_http_version 1.1;

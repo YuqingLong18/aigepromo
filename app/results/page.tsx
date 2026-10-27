@@ -1,13 +1,13 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { courseDemos, demoLabel, formatTime } from "@/lib/course-demos";
+import { books, chaptersOf, courseDemos, formatTime, verdictLabel, verdicts } from "@/lib/course-demos";
 
 type VoiceRow = { id:number; name:string; choice:string; comment:string; createdAt:string };
 type CourseRow = { id:number; name:string; scores:string; ranking:string; comment:string; createdAt:string };
 type AutonomyRow = CourseRow;
 type PromoRow = CourseRow;
-type DemoRow = { id:number; name:string; videoId:string; items:{ timeSec:number; suggestion:string }[]; createdAt:string };
+type DemoRow = { id:number; name:string; videoId:string; verdict:string; comment:string; videoVersion:string; items:{ timeSec:number; category:string; suggestion:string }[]; createdAt:string };
 type DurationRow = { id:number; name:string; promoMin:number; promoMax:number; autonomyMin:number; autonomyMax:number; courseMin:number; courseMax:number; comment:string; createdAt:string };
 const voiceNames: Record<string,string> = {
   female_a:"女声 A · 明亮清晰", female_b:"女声 B · 温暖灵动", female_c:"女声 C · 知性爽朗",
@@ -19,13 +19,27 @@ const voiceNames: Record<string,string> = {
 const courseNames: Record<string,string> = { "black-gold":"方案 1 · 黑金原版", "minimal-math":"方案 2 · 极简数学", "flat-vector":"方案 3 · 扁平矢量", "paper-collage":"方案 4 · 纸张拼贴", "voiced-minimal":"方案 5 · 极简数学配音版" };
 const autonomyNames: Record<string,string> = { dots:"A1 · 句号，由你落下", blocks:"A2 · 积木", lines:"A3 · 顺着线，问下去", "model-mirror":"B1 · 一个模型，照见你的思考", "wrong-answer":"B2 · 你为什么会相信那个错的答案", "two-red-books":"B3 · 两本红皮书" };
 const promoNames: Record<string,string> = { keynote:"方案 A · Keynote 粒子", dot:"方案 B · 圆点叙事", blocks:"方案 C · 积木构建" };
-// one CSV row per suggestion; the BOM lets Excel open the Chinese text correctly
+// one CSV row per suggestion (a submission with no timed suggestions still gets one row); the BOM lets Excel open the Chinese text
 function exportDemoCsv(rows:DemoRow[]) {
   const q=(v:string)=>`"${v.replace(/"/g,'""')}"`;
-  const lines=[["学段","课程","视频文件","提交人","提交时间","视频时间","修改建议"].map(q).join(",")];
-  for(const row of rows){const d=courseDemos.find(x=>x.id===row.videoId);for(const it of row.items) lines.push([d?.level??"",d?`${d.lesson} ${d.title}`:row.videoId,row.videoId,row.name,new Date(row.createdAt).toLocaleString("zh-CN"),formatTime(it.timeSec),it.suggestion].map(q).join(","));}
+  const lines=[["学段","章节","课","视频文件","视频版本","提交人","提交时间","总体评价","整体意见","视频时间","问题类型","修改建议"].map(q).join(",")];
+  for(const row of rows){
+    const d=courseDemos.find(x=>x.id===row.videoId);
+    const head=[books.find(b=>b.id===d?.book)?.label??"",d?.chapterTitle??"",d?`${d.lessonLabel} ${d.title}`:row.videoId,row.videoId,row.videoVersion,row.name,new Date(row.createdAt).toLocaleString("zh-CN"),verdictLabel(row.verdict),row.comment];
+    if(!row.items.length) lines.push([...head,"","",""].map(q).join(","));
+    for(const it of row.items) lines.push([...head,formatTime(it.timeSec),it.category,it.suggestion].map(q).join(","));
+  }
   const url=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
   const a=document.createElement("a"); a.href=url; a.download=`课程展示反馈-${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
+}
+function DemoResults({ rows }:{ rows:DemoRow[] }) {
+  const [book,setBook]=useState(books[0]?.id ?? "");
+  const tally=(rs:DemoRow[])=>verdicts.map(v=>({...v,n:rs.filter(r=>r.verdict===v.id).length})).filter(v=>v.n);
+  return <section className="result-section">
+    <div className="result-section-head"><div><h2>课程展示反馈</h2><p className="muted">共 {rows.length} 次提交，{rows.reduce((n,r)=>n+r.items.length,0)} 条时间点建议，涉及 {new Set(rows.map(r=>r.videoId)).size} 课</p></div>{rows.length>0&&<button type="button" onClick={()=>exportDemoCsv(rows)}>导出 CSV</button>}</div>
+    <div className="result-filter">{books.map(b=>{const n=rows.filter(r=>courseDemos.find(d=>d.id===r.videoId)?.book===b.id).length;return <button type="button" key={b.id} className={book===b.id?"on":""} onClick={()=>setBook(b.id)}>{b.label} · {n} 次</button>})}</div>
+    {chaptersOf(book).map(c=>{const ls=c.lessons.filter(d=>rows.some(r=>r.videoId===d.id));if(!ls.length)return null;return <div key={c.chapter}><h3 className="demo-result-chapter">{c.title}</h3>{ls.map(d=>{const rs=rows.filter(r=>r.videoId===d.id);return <div key={d.id} className="demo-result-video"><h3>{d.lessonLabel} {d.title} <span>{rs.length} 次提交 · {rs.reduce((n,r)=>n+r.items.length,0)} 条建议</span></h3><div className="demo-result-verdicts">{tally(rs).map(v=><b key={v.id} className={`rv-${v.id}`}>{v.label} ×{v.n}</b>)}</div><div className="results-list">{rs.map(row=><article key={row.id}><div><strong>{row.name} {row.verdict&&<b className={`result-verdict rv-${row.verdict}`}>{verdictLabel(row.verdict)}</b>}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}{row.videoVersion?` · 视频版本 ${row.videoVersion}`:" · 旧版视频"}</span></div>{row.items.length>0&&<ol className="result-ranking demo-result-items">{row.items.map((it,i)=><li key={i}><b>{formatTime(it.timeSec)}</b><span>{it.category&&<em className="result-cat">{it.category}</em>}{it.suggestion}</span></li>)}</ol>}{row.comment&&<p>{row.comment}</p>}</article>)}</div></div>})}</div>})}
+  </section>;
 }
 function parseVoiceChoices(value:string) {
   try {
@@ -51,7 +65,7 @@ export default function Results() {
     const data=await res.json(); setVoiceRows(data.rows); setCourseRows(data.courseRows ?? []); setAutonomyRows(data.autonomyRows ?? []); setPromoRows(data.promoRows ?? []); setDurationRows(data.durationRows ?? []); setDemoRows(data.demoRows ?? []);
   }
   return <main className="results-page"><div className="results-wrap"><p className="eyebrow">AIGE / RESULTS</p><h1>评审结果</h1>{voiceRows===null?<form className="stack results-login" onSubmit={load}><label htmlFor="admin">结果查看码</label><input id="admin" type="password" value={code} onChange={e=>setCode(e.target.value)} autoFocus/><button>查看结果</button>{error&&<p className="error">{error}</p>}</form>:<>
-    <section className="result-section"><div className="result-section-head"><div><h2>课程展示反馈</h2><p className="muted">共 {demoRows.length} 次提交，{demoRows.reduce((n,r)=>n+r.items.length,0)} 条修改建议</p></div>{demoRows.length>0&&<button type="button" onClick={()=>exportDemoCsv(demoRows)}>导出 CSV</button>}</div>{courseDemos.filter(d=>demoRows.some(r=>r.videoId===d.id)).map(d=>{const rs=demoRows.filter(r=>r.videoId===d.id);return <div key={d.id} className="demo-result-video"><h3>{demoLabel(d.id)} <span>{rs.reduce((n,r)=>n+r.items.length,0)} 条</span></h3><div className="results-list">{rs.map(row=><article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking demo-result-items">{row.items.map((it,i)=><li key={i}><b>{formatTime(it.timeSec)}</b><span>{it.suggestion}</span></li>)}</ol></article>)}</div></div>})}</section>
+    <DemoResults rows={demoRows} />
     <section className="result-section"><h2>课程视频评分</h2><p className="muted">共 {courseRows.length} 条提交记录</p><div className="results-list">{courseRows.map(row=>{const scores=JSON.parse(row.scores) as Record<string,number>;const ranking=JSON.parse(row.ranking) as string[];return <article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking">{ranking.map((id,index)=><li key={id}><span>{index+1}. {courseNames[id]||id}</span><b>{scores[id]} 分</b></li>)}</ol>{row.comment&&<p>{row.comment}</p>}</article>})}</div></section>
     <section className="result-section"><h2>推广视频评分</h2><p className="muted">共 {promoRows.length} 条提交记录</p><div className="results-list">{promoRows.map(row=>{const scores=JSON.parse(row.scores) as Record<string,number>;const ranking=JSON.parse(row.ranking) as string[];return <article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking">{ranking.map((id,index)=><li key={id}><span>{index+1}. {promoNames[id]||id}</span><b>{scores[id]} 分</b></li>)}</ol>{row.comment&&<p>{row.comment}</p>}</article>})}</div></section>
     <section className="result-section"><h2>认知自治评分</h2><p className="muted">共 {autonomyRows.length} 条提交记录</p><div className="results-list">{autonomyRows.map(row=>{const scores=JSON.parse(row.scores) as Record<string,number>;const ranking=JSON.parse(row.ranking) as string[];return <article key={row.id}><div><strong>{row.name}</strong><span>{new Date(row.createdAt).toLocaleString("zh-CN")}</span></div><ol className="result-ranking">{ranking.map((id,index)=><li key={id}><span>{index+1}. {autonomyNames[id]||id}</span><b>{scores[id]} 分</b></li>)}</ol>{row.comment&&<p>{row.comment}</p>}</article>})}</div></section>
