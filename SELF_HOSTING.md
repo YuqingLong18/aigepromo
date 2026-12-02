@@ -87,3 +87,7 @@ Keep this to one pm2 instance; SQLite is not safe for multiple instances writing
 The previous hosted version used Cloudflare D1. Deploying this repository creates a new empty SQLite database. Existing D1 responses are not copied automatically; export and import them separately if they need to be preserved.
 
 The previously tracked `.dev.vars` file remains present in older Git history. Rotate all three secret values before publishing this repository or deploying it to a new server.
+
+## Aliyun 邀请码模式
+
+`aigepromo.thisnexus.cn` 的 Nginx 配置按请求检查 `/etc/thisnexus/aigepromo-invite-only.enabled`。该文件存在时，访客使用应用邀请码进入，评审素材校验邀请会话，结果仍需管理员查看码。移走该文件即可恢复 Microsoft 教师 SSO；重新创建即可切回邀请码模式。
